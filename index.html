@@ -8,50 +8,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .islamic-pattern {
-            background-color: #064e3b;
-            background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px);
-            background-size: 16px 16px;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+        .islamic-pattern { background-color: #064e3b; background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px); background-size: 16px 16px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printableArea, #printableArea * {
-                visibility: visible;
-            }
-            #printableArea {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white;
-                padding: 16px;
-                z-index: 9999;
-            }
-            .no-print {
-                display: none !important;
-            }
+            body * { visibility: hidden; }
+            #printableArea, #printableArea * { visibility: visible; }
+            #printableArea { position: fixed; left: 0; top: 0; width: 100%; background: white; padding: 16px; z-index: 9999; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-emerald-200">
-
     <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl flex flex-col pb-24 relative">
-
-        <!-- School Header -->
         <header class="islamic-pattern text-white px-4 pt-4 pb-3.5 rounded-b-3xl shadow-md sticky top-0 z-30">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0 shadow-sm border-2 border-amber-200">
@@ -59,9 +29,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-1">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
-                            Jamia Chishtia Girls School
-                        </h1>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Jamia Chishtia Girls School</h1>
                         <span id="syncBadge" class="text-[10px] font-bold bg-white/15 text-amber-200 px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Connecting...
                         </span>
@@ -70,114 +38,77 @@
                         <i class="fa-solid fa-location-dot text-amber-300 mr-1"></i>Mehdawal road kharwaniya near Dharam Kanta
                     </p>
                     <div class="flex items-center gap-2 mt-1">
-                        <span class="text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30 px-2 py-0.5 rounded-full">
-                            Classes: LKG – 5th
-                        </span>
-                        <span class="text-[10px] text-emerald-200 font-medium">
-                            Sant Kabir Nagar
-                        </span>
+                        <span class="text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30 px-2 py-0.5 rounded-full">Classes: LKG – 5th</span>
+                        <span class="text-[10px] text-emerald-200 font-medium">Sant Kabir Nagar</span>
                     </div>
                 </div>
             </div>
-
-            <!-- Direct Contact Bar -->
             <div class="mt-3 pt-2.5 border-t border-emerald-700/60 flex items-center justify-between text-xs">
-                <span class="text-emerald-100 font-medium">
-                    <i class="fa-solid fa-phone-volume text-amber-400 mr-1"></i> +91 7408943344
-                </span>
+                <span class="text-emerald-100 font-medium"><i class="fa-solid fa-phone-volume text-amber-400 mr-1"></i> +91 7408943344</span>
                 <div class="flex items-center gap-2">
-                    <a href="tel:7408943344" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-xl font-medium transition flex items-center gap-1">
-                        <i class="fa-solid fa-phone text-[10px] text-amber-300"></i> Call
-                    </a>
-                    <a href="https://wa.me/917408943344?text=Assalamu%20Alaikum%20Jamia%20Chishtia%20Girls%20School" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-xl font-semibold transition flex items-center gap-1 shadow-sm">
-                        <i class="fa-brands fa-whatsapp text-xs"></i> WhatsApp
-                    </a>
+                    <a href="tel:7408943344" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-xl font-medium transition flex items-center gap-1"><i class="fa-solid fa-phone text-[10px] text-amber-300"></i> Call</a>
+                    <a href="https://wa.me/917408943344?text=Assalamu%20Alaikum%20Jamia%20Chishtia%20Girls%20School" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-xl font-semibold transition flex items-center gap-1 shadow-sm"><i class="fa-brands fa-whatsapp text-xs"></i> WhatsApp</a>
                 </div>
             </div>
         </header>
 
-        <!-- Toast Notification -->
-        <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-xl border border-amber-400/40 flex items-center gap-2 transition-all">
+        <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-xl border border-amber-400/40 flex items-center gap-2">
             <i class="fa-solid fa-circle-check text-amber-400"></i>
-            <span id="toastMsg">Saved successfully!</span>
+            <span id="toastMsg">Saved!</span>
         </div>
 
-        <!-- Main Dynamic Content -->
-        <main id="appContent" class="flex-1 px-4 pt-4 space-y-5">
-            <div class="text-center py-10 text-xs text-slate-400">Loading school data...</div>
-        </main>
+        <main id="appContent" class="flex-1 px-4 pt-4 space-y-5"></main>
 
-        <!-- Bottom Navigation Bar -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
             <div class="grid grid-cols-5 gap-1">
                 <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-800 bg-emerald-50 font-semibold transition">
-                    <i class="fa-solid fa-house text-base mb-0.5"></i>
-                    <span class="text-[10px]">Home</span>
+                    <i class="fa-solid fa-house text-base mb-0.5"></i><span class="text-[10px]">Home</span>
                 </button>
                 <button onclick="switchTab('students')" id="nav-students" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
-                    <i class="fa-solid fa-user-graduate text-base mb-0.5"></i>
-                    <span class="text-[10px]">Students</span>
+                    <i class="fa-solid fa-user-graduate text-base mb-0.5"></i><span class="text-[10px]">Students</span>
                 </button>
                 <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
-                    <i class="fa-solid fa-clipboard-user text-base mb-0.5"></i>
-                    <span class="text-[10px]">Attendance</span>
+                    <i class="fa-solid fa-clipboard-user text-base mb-0.5"></i><span class="text-[10px]">Attendance</span>
                 </button>
                 <button onclick="switchTab('fees')" id="nav-fees" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
-                    <i class="fa-solid fa-indian-rupee-sign text-base mb-0.5"></i>
-                    <span class="text-[10px]">Fees</span>
+                    <i class="fa-solid fa-indian-rupee-sign text-base mb-0.5"></i><span class="text-[10px]">Fees</span>
                 </button>
                 <button onclick="toggleMoreMenu()" id="nav-more" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
-                    <i class="fa-solid fa-grid-2 text-base mb-0.5"></i>
-                    <span class="text-[10px]">More</span>
+                    <i class="fa-solid fa-grid-2 text-base mb-0.5"></i><span class="text-[10px]">More</span>
                 </button>
             </div>
         </nav>
 
-        <!-- "More Modules" Slide-up Drawer -->
         <div id="moreDrawer" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end justify-center" onclick="if(event.target===this) toggleMoreMenu()">
             <div class="w-full max-w-lg bg-white rounded-t-3xl p-5 pb-8 shadow-2xl">
                 <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="font-bold text-slate-800 text-base">All School Features</h3>
-                    <button onclick="toggleMoreMenu()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <button onclick="toggleMoreMenu()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
-                    <button onclick="switchTab('results'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-amber-50 border border-amber-200/70 text-amber-900 hover:bg-amber-100 transition">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1.5 shadow-xs">
-                            <i class="fa-solid fa-award text-lg"></i>
-                        </div>
+                    <button onclick="switchTab('results'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-amber-50 border border-amber-200/70 text-amber-900">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-award text-lg"></i></div>
                         <span class="text-xs font-semibold text-center">Exam Results</span>
                     </button>
-                    <button onclick="switchTab('notices'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-900 hover:bg-emerald-100 transition">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center mb-1.5 shadow-xs">
-                            <i class="fa-solid fa-bullhorn text-lg"></i>
-                        </div>
+                    <button onclick="switchTab('notices'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-900">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-bullhorn text-lg"></i></div>
                         <span class="text-xs font-semibold text-center">Notices & HW</span>
                     </button>
-                    <button onclick="switchTab('timetable'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-sky-50 border border-sky-200/70 text-sky-900 hover:bg-sky-100 transition">
-                        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
-                            <i class="fa-solid fa-calendar-days text-lg"></i>
-                        </div>
+                    <button onclick="switchTab('timetable'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-sky-50 border border-sky-200/70 text-sky-900">
+                        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-calendar-days text-lg"></i></div>
                         <span class="text-xs font-semibold text-center">Timetable & Info</span>
                     </button>
-                    <button onclick="openAddStudentModal(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-purple-50 border border-purple-200/70 text-purple-900 hover:bg-purple-100 transition">
-                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
-                            <i class="fa-solid fa-user-plus text-lg"></i>
-                        </div>
+                    <button onclick="openAddStudentModal(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-purple-50 border border-purple-200/70 text-purple-900">
+                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-user-plus text-lg"></i></div>
                         <span class="text-xs font-semibold text-center">+ Add Student</span>
                     </button>
-                    <button onclick="exportBackupJSON(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-200 transition">
-                        <div class="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center mb-1.5 shadow-xs">
-                            <i class="fa-solid fa-download text-lg"></i>
-                        </div>
+                    <button onclick="exportBackupJSON(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800">
+                        <div class="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-download text-lg"></i></div>
                         <span class="text-xs font-semibold text-center">Backup JSON</span>
                     </button>
-                    <button onclick="document.getElementById('restoreFileInput').click(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-teal-50 border border-teal-200/70 text-teal-900 hover:bg-teal-100 transition">
-                        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
-                            <i class="fa-solid fa-upload text-lg"></i>
-                        </div>
+                    <button onclick="document.getElementById('restoreFileInput').click(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-teal-50 border border-teal-200/70 text-teal-900">
+                        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-upload text-lg"></i></div>
                         <span class="text-xs font-semibold text-center">Restore JSON</span>
                     </button>
                 </div>
@@ -185,148 +116,131 @@
             </div>
         </div>
 
-        <!-- Generic Modal Container -->
         <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3" onclick="if(event.target===this) closeModal()">
-            <div id="modalCard" class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            </div>
+            <div id="modalCard" class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"></div>
         </div>
     </div>
 
     <script>
-        const FIREBASE_DB_URL = "https://jamia-school-default-rtdb.asia-southeast1.firebasedatabase.app";
-        const STORAGE_KEY = 'jamia_chishtia_girls_school_v1';
-        const CLASSES_LIST = ['LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th'];
+        var FIREBASE_DB_URL = "https://jamia-school-default-rtdb.asia-southeast1.firebasedatabase.app";
+        var STORAGE_KEY = "jamia_chishtia_girls_school_v1";
+        var CLASSES_LIST = ["LKG", "UKG", "1st", "2nd", "3rd", "4th", "5th"];
 
-        const INITIAL_DATA = {
+        var INITIAL_DATA = {
             students: [
-                {
-                    id: 'stu_1',
-                    name: 'Mahak',
-                    className: '1st',
-                    rollNo: '5',
-                    dob: '20/08/2015',
-                    enrollmentNo: '09',
-                    studentAadhaar: '',
-                    fatherName: 'Muvin Ahmad',
-                    fatherAadhaar: '',
-                    motherName: 'Soni Nisha',
-                    motherAadhaar: '',
-                    mobile: '8957127199',
-                    pinCode: '272199',
-                    address: 'Kamhariya, Post Nandaur, Dist Sant Kabir Nagar'
-                },
-                {
-                    id: 'stu_2',
-                    name: 'Tabassum Parveen',
-                    className: '1st',
-                    rollNo: '4',
-                    dob: '10/06/2013',
-                    enrollmentNo: '01',
-                    studentAadhaar: '',
-                    fatherName: 'Shah Mohamad',
-                    fatherAadhaar: '',
-                    motherName: 'Savana',
-                    motherAadhaar: '',
-                    mobile: '9838038713',
-                    pinCode: '272199',
-                    address: 'Kamhariya, Post Nandaur, Dist Sant Kabir Nagar'
-                },
-                {
-                    id: 'stu_3',
-                    name: 'Salma Khatoon',
-                    className: 'LKG',
-                    rollNo: '14',
-                    dob: '02/07/2016',
-                    enrollmentNo: '-',
-                    studentAadhaar: '',
-                    fatherName: 'Afsar Ali',
-                    fatherAadhaar: '',
-                    motherName: 'Nurama Khatoon',
-                    motherAadhaar: '',
-                    mobile: '9559309587',
-                    pinCode: '272125',
-                    address: 'Sikri urf Amahawa, Post Parsa Jhakria, Dist Sant Kabir Nagar'
-                },
-                {
-                    id: 'stu_4',
-                    name: 'Afsana Khatoon',
-                    className: 'LKG',
-                    rollNo: '16',
-                    dob: '06/05/2020',
-                    enrollmentNo: '145',
-                    studentAadhaar: '',
-                    fatherName: 'Sarvare Alam',
-                    fatherAadhaar: '',
-                    motherName: 'Jainab Khatoon',
-                    motherAadhaar: '',
-                    mobile: '9838148276',
-                    pinCode: '272199',
-                    address: 'Kharwaniya, Post Nandaur, Sant Kabir Nagar'
-                }
+                { id: "stu_1", name: "Mahak", className: "1st", rollNo: "5", dob: "20/08/2015", enrollmentNo: "09", studentAadhaar: "", fatherName: "Muvin Ahmad", fatherAadhaar: "", motherName: "Soni Nisha", motherAadhaar: "", mobile: "8957127199", pinCode: "272199", address: "Kamhariya, Post Nandaur, Dist Sant Kabir Nagar" },
+                { id: "stu_2", name: "Tabassum Parveen", className: "1st", rollNo: "4", dob: "10/06/2013", enrollmentNo: "01", studentAadhaar: "", fatherName: "Shah Mohamad", fatherAadhaar: "", motherName: "Savana", motherAadhaar: "", mobile: "9838038713", pinCode: "272199", address: "Kamhariya, Post Nandaur, Dist Sant Kabir Nagar" },
+                { id: "stu_3", name: "Salma Khatoon", className: "LKG", rollNo: "14", dob: "02/07/2016", enrollmentNo: "-", studentAadhaar: "", fatherName: "Afsar Ali", fatherAadhaar: "", motherName: "Nurama Khatoon", motherAadhaar: "", mobile: "9559309587", pinCode: "272125", address: "Sikri urf Amahawa, Post Parsa Jhakria, Dist Sant Kabir Nagar" },
+                { id: "stu_4", name: "Afsana Khatoon", className: "LKG", rollNo: "16", dob: "06/05/2020", enrollmentNo: "145", studentAadhaar: "", fatherName: "Sarvare Alam", fatherAadhaar: "", motherName: "Jainab Khatoon", motherAadhaar: "", mobile: "9838148276", pinCode: "272199", address: "Kharwaniya, Post Nandaur, Sant Kabir Nagar" }
             ],
             attendance: {},
             fees: [
-                { id: 'fee_1', studentId: 'stu_1', month: 'December 2026', amount: 500, status: 'Paid', date: '2026-12-05', receiptNo: 'JCGS-101' },
-                { id: 'fee_2', studentId: 'stu_2', month: 'December 2026', amount: 500, status: 'Pending', date: '', receiptNo: '' },
-                { id: 'fee_3', studentId: 'stu_3', month: 'December 2026', amount: 400, status: 'Paid', date: '2026-12-08', receiptNo: 'JCGS-102' },
-                { id: 'fee_4', studentId: 'stu_4', month: 'December 2026', amount: 400, status: 'Pending', date: '', receiptNo: '' }
+                { id: "fee_1", studentId: "stu_1", month: "December 2026", amount: 500, status: "Paid", date: "2026-12-05", receiptNo: "JCGS-101" },
+                { id: "fee_2", studentId: "stu_2", month: "December 2026", amount: 500, status: "Pending", date: "", receiptNo: "" },
+                { id: "fee_3", studentId: "stu_3", month: "December 2026", amount: 400, status: "Paid", date: "2026-12-08", receiptNo: "JCGS-102" },
+                { id: "fee_4", studentId: "stu_4", month: "December 2026", amount: 400, status: "Pending", date: "", receiptNo: "" }
             ],
             results: {
-                stu_1: { examName: 'Half-Yearly Exam 2026', urdu: 88, hindi: 84, english: 80, maths: 86, evs: 90 },
-                stu_2: { examName: 'Half-Yearly Exam 2026', urdu: 92, hindi: 87, english: 82, maths: 79, evs: 88 },
-                stu_3: { examName: 'Half-Yearly Exam 2026', urdu: 85, hindi: 80, english: 78, maths: 82, evs: 84 },
-                stu_4: { examName: 'Half-Yearly Exam 2026', urdu: 90, hindi: 86, english: 84, maths: 88, evs: 91 }
+                stu_1: { examName: "Half-Yearly Exam 2026", urdu: 88, hindi: 84, english: 80, maths: 86, evs: 90 },
+                stu_2: { examName: "Half-Yearly Exam 2026", urdu: 92, hindi: 87, english: 82, maths: 79, evs: 88 },
+                stu_3: { examName: "Half-Yearly Exam 2026", urdu: 85, hindi: 80, english: 78, maths: 82, evs: 84 },
+                stu_4: { examName: "Half-Yearly Exam 2026", urdu: 90, hindi: 86, english: 84, maths: 88, evs: 91 }
             },
             notices: [
-                {
-                    id: 'not_1',
-                    type: 'Notice',
-                    classTarget: 'All Classes (LKG – 5th)',
-                    title: 'School Timing & Uniform Notice',
-                    message: 'Sabhi parents ko ittila di jati hai ki school ka samay subah 8:30 baje se dopahar 1:30 baje tak hai. Bachchon ko saaf school uniform mein bhejein.',
-                    date: '2026-12-10'
-                },
-                {
-                    id: 'not_2',
-                    type: 'Homework',
-                    classTarget: 'Class 1st & LKG',
-                    title: 'Daily Home Revision',
-                    message: '1. Urdu: Alif se Ye tak yaad karein aur likhein.\n2. English: 5 Fruits names copy mein likhein.\n3. Maths: 1 se 50 tak counting revision.',
-                    date: '2026-12-12'
-                }
+                { id: "not_1", type: "Notice", classTarget: "All Classes (LKG – 5th)", title: "School Timing & Uniform Notice", message: "Sabhi parents ko ittila di jati hai ki school ka samay subah 8:30 baje se dopahar 1:30 baje tak hai. Bachchon ko saaf school uniform mein bhejein.", date: "2026-12-10" },
+                { id: "not_2", type: "Homework", classTarget: "Class 1st & LKG", title: "Daily Home Revision", message: "1. Urdu: Alif se Ye tak yaad karein aur likhein. 2. English: 5 Fruits names copy mein likhein. 3. Maths: 1 se 50 tak counting revision.", date: "2026-12-12" }
             ],
             timetable: {
-                'LKG': [
-                    { period: '1st (8:30 - 9:15)', subject: 'Deeniyat & Dua', teacher: 'Aapa Sahiba' },
-                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu Qaida', teacher: 'Aapa Sahiba' },
-                    { period: '3rd (10:00 - 10:45)', subject: 'English Alphabet', teacher: 'Miss Saima' },
-                    { period: '4th (11:15 - 12:00)', subject: 'Hindi Akshar', teacher: 'Miss Saima' },
-                    { period: '5th (12:00 - 1:00)', subject: 'Counting & Rhymes', teacher: 'Aapa Sahiba' }
+                "LKG": [
+                    { period: "1st (8:30 - 9:15)", subject: "Deeniyat & Dua", teacher: "Aapa Sahiba" },
+                    { period: "2nd (9:15 - 10:00)", subject: "Urdu Qaida", teacher: "Aapa Sahiba" },
+                    { period: "3rd (10:00 - 10:45)", subject: "English Alphabet", teacher: "Miss Saima" },
+                    { period: "4th (11:15 - 12:00)", subject: "Hindi Akshar", teacher: "Miss Saima" },
+                    { period: "5th (12:00 - 1:00)", subject: "Counting & Rhymes", teacher: "Aapa Sahiba" }
                 ],
-                'UKG': [
-                    { period: '1st (8:30 - 9:15)', subject: 'Deeniyat & Nazra', teacher: 'Aapa Sahiba' },
-                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu Reading', teacher: 'Aapa Sahiba' },
-                    { period: '3rd (10:00 - 10:45)', subject: 'English Words', teacher: 'Miss Saima' },
-                    { period: '4th (11:15 - 12:00)', subject: 'Maths Numbers', teacher: 'Miss Farhana' },
-                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & Drawing', teacher: 'Miss Saima' }
+                "UKG": [
+                    { period: "1st (8:30 - 9:15)", subject: "Deeniyat & Nazra", teacher: "Aapa Sahiba" },
+                    { period: "2nd (9:15 - 10:00)", subject: "Urdu Reading", teacher: "Aapa Sahiba" },
+                    { period: "3rd (10:00 - 10:45)", subject: "English Words", teacher: "Miss Saima" },
+                    { period: "4th (11:15 - 12:00)", subject: "Maths Numbers", teacher: "Miss Farhana" },
+                    { period: "5th (12:00 - 1:00)", subject: "Hindi & Drawing", teacher: "Miss Saima" }
                 ],
-                '1st': [
-                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
-                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu', teacher: 'Aapa Sahiba' },
-                    { period: '3rd (10:00 - 10:45)', subject: 'Mathematics', teacher: 'Miss Farhana' },
-                    { period: '4th (11:15 - 12:00)', subject: 'English', teacher: 'Miss Saima' },
-                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & EVS', teacher: 'Miss Farhana' }
+                "1st": [
+                    { period: "1st (8:30 - 9:15)", subject: "Quran / Deeniyat", teacher: "Maulana Sahab" },
+                    { period: "2nd (9:15 - 10:00)", subject: "Urdu", teacher: "Aapa Sahiba" },
+                    { period: "3rd (10:00 - 10:45)", subject: "Mathematics", teacher: "Miss Farhana" },
+                    { period: "4th (11:15 - 12:00)", subject: "English", teacher: "Miss Saima" },
+                    { period: "5th (12:00 - 1:00)", subject: "Hindi & EVS", teacher: "Miss Farhana" }
                 ],
-                '2nd': [
-                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
-                    { period: '2nd (9:15 - 10:00)', subject: 'Mathematics', teacher: 'Miss Farhana' },
-                    { period: '3rd (10:00 - 10:45)', subject: 'Urdu', teacher: 'Aapa Sahiba' },
-                    { period: '4th (11:15 - 12:00)', subject: 'English', teacher: 'Miss Saima' },
-                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & GK', teacher: 'Miss Saima' }
+                "2nd": [
+                    { period: "1st (8:30 - 9:15)", subject: "Quran / Deeniyat", teacher: "Maulana Sahab" },
+                    { period: "2nd (9:15 - 10:00)", subject: "Mathematics", teacher: "Miss Farhana" },
+                    { period: "3rd (10:00 - 10:45)", subject: "Urdu", teacher: "Aapa Sahiba" },
+                    { period: "4th (11:15 - 12:00)", subject: "English", teacher: "Miss Saima" },
+                    { period: "5th (12:00 - 1:00)", subject: "Hindi & GK", teacher: "Miss Saima" }
                 ],
-                '3rd': [
-                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
-                    { period: '2nd (9:15 - 10:00)', subject: 'English', teacher: 'Miss Saima' },
-                    { period: '3rd (10:00 - 10:45)', subject: 'Mathematics', teacher: 'Miss Farhana' },
-                    { period: '4th (11:15 - 12:00)', subject: 'Urdu / Arabic', teacher: 'Aapa Sahiba' },
-                    { pe
+                "3rd": [
+                    { period: "1st (8:30 - 9:15)", subject: "Quran / Deeniyat", teacher: "Maulana Sahab" },
+                    { period: "2nd (9:15 - 10:00)", subject: "English", teacher: "Miss Saima" },
+                    { period: "3rd (10:00 - 10:45)", subject: "Mathematics", teacher: "Miss Farhana" },
+                    { period: "4th (11:15 - 12:00)", subject: "Urdu / Arabic", teacher: "Aapa Sahiba" },
+                    { period: "5th (12:00 - 1:00)", subject: "Hindi & EVS", teacher: "Miss Farhana" }
+                ],
+                "4th": [
+                    { period: "1st (8:30 - 9:15)", subject: "Quran / Deeniyat", teacher: "Maulana Sahab" },
+                    { period: "2nd (9:15 - 10:00)", subject: "Urdu / Arabic", teacher: "Aapa Sahiba" },
+                    { period: "3rd (10:00 - 10:45)", subject: "English", teacher: "Miss Saima" },
+                    { period: "4th (11:15 - 12:00)", subject: "Mathematics", teacher: "Miss Farhana" },
+                    { period: "5th (12:00 - 1:00)", subject: "Hindi & Science/EVS", teacher: "Miss Farhana" }
+                ],
+                "5th": [
+                    { period: "1st (8:30 - 9:15)", subject: "Quran / Deeniyat", teacher: "Maulana Sahab" },
+                    { period: "2nd (9:15 - 10:00)", subject: "Mathematics", teacher: "Miss Farhana" },
+                    { period: "3rd (10:00 - 10:45)", subject: "English Grammar", teacher: "Miss Saima" },
+                    { period: "4th (11:15 - 12:00)", subject: "Urdu Literature", teacher: "Aapa Sahiba" },
+                    { period: "5th (12:00 - 1:00)", subject: "Hindi & Social Studies", teacher: "Miss Saima" }
+                ]
+            }
+        };
+
+        var db = loadLocalDB();
+        var currentTab = "home";
+        var selectedClassFilter = "All";
+        var studentSearchQuery = "";
+        var attendanceDate = new Date().toISOString().split("T")[0];
+        var attendanceClass = "All";
+        var timetableClass = "1st";
+        var isFirebaseConfigured = FIREBASE_DB_URL && FIREBASE_DB_URL.indexOf("https://") === 0;
+        var lastSyncedJSON = "";
+
+        function normalizeDB(data) {
+            var base = JSON.parse(JSON.stringify(INITIAL_DATA));
+            if (!data || typeof data !== "object") return base;
+            return {
+                students: Array.isArray(data.students) ? data.students : base.students,
+                attendance: (data.attendance && typeof data.attendance === "object") ? data.attendance : {},
+                fees: Array.isArray(data.fees) ? data.fees : base.fees,
+                results: (data.results && typeof data.results === "object") ? data.results : base.results,
+                notices: Array.isArray(data.notices) ? data.notices : base.notices,
+                timetable: (data.timetable && typeof data.timetable === "object") ? data.timetable : base.timetable
+            };
+        }
+
+        function loadLocalDB() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+                    return JSON.parse(JSON.stringify(INITIAL_DATA));
+                }
+                return normalizeDB(JSON.parse(raw));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(INITIAL_DATA));
+            }
+        }
+
+        function setSyncBadge(state, label) {
+            var badge = document.getElementById("syncBadge");
+            if (!badge) return;
+            if (state === "live") {
+                badge.className = "text-[10px] font-bold bg-emerald-500/25 text-emerald-200 border border-emera
