@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamia Chishtia Girls School</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .islamic-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        /* Hide scrollbars cleanly where horizontal chips scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printableArea, #printableArea * {
+                visibility: visible;
+            }
+            #printableArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 16px;
+                z-index: 9999;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200">
+
+    <!-- App Wrapper -->
+    <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl flex flex-col pb-24 relative">
+
+        <!-- School Header -->
+        <header class="islamic-pattern text-white px-4 pt-4 pb-3.5 rounded-b-3xl shadow-md sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <!-- Emblem -->
+                <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0 shadow-sm border-2 border-amber-200">
+                    <i class="fa-solid fa-mosque text-xl"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                        Jamia Chishtia Girls School
+                    </h1>
+                    <p class="text-[11px] text-emerald-100 leading-snug line-clamp-1">
+                        <i class="fa-solid fa-location-dot text-amber-300 mr-1"></i>Mehdawal road kharwaniya near Dharam Kanta
+                    </p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30 px-2 py-0.5 rounded-full">
+                            Classes: LKG – 5th
+                        </span>
+                        <span class="text-[10px] text-emerald-200 font-medium">
+                            Sant Kabir Nagar
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Contact Bar -->
+            <div class="mt-3 pt-2.5 border-t border-emerald-700/60 flex items-center justify-between text-xs">
+                <span class="text-emerald-100 font-medium">
+                    <i class="fa-solid fa-phone-volume text-amber-400 mr-1"></i> +91 7408943344
+                </span>
+                <div class="flex items-center gap-2">
+                    <a href="tel:7408943344" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-xl font-medium transition flex items-center gap-1">
+                        <i class="fa-solid fa-phone text-[10px] text-amber-300"></i> Call
+                    </a>
+                    <a href="https://wa.me/917408943344?text=Assalamu%20Alaikum%20Jamia%20Chishtia%20Girls%20School" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-xl font-semibold transition flex items-center gap-1 shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-xs"></i> WhatsApp
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-xl border border-amber-400/40 flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-circle-check text-amber-400"></i>
+            <span id="toastMsg">Saved successfully!</span>
+        </div>
+
+        <!-- Main Dynamic Content -->
+        <main id="appContent" class="flex-1 px-4 pt-4 space-y-5">
+            <!-- Sections rendered via JS -->
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <div class="grid grid-cols-5 gap-1">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-800 bg-emerald-50 font-semibold transition">
+                    <i class="fa-solid fa-house text-base mb-0.5"></i>
+                    <span class="text-[10px]">Home</span>
+                </button>
+                <button onclick="switchTab('students')" id="nav-students" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
+                    <i class="fa-solid fa-user-graduate text-base mb-0.5"></i>
+                    <span class="text-[10px]">Students</span>
+                </button>
+                <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
+                    <i class="fa-solid fa-clipboard-user text-base mb-0.5"></i>
+                    <span class="text-[10px]">Attendance</span>
+                </button>
+                <button onclick="switchTab('fees')" id="nav-fees" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
+                    <i class="fa-solid fa-indian-rupee-sign text-base mb-0.5"></i>
+                    <span class="text-[10px]">Fees</span>
+                </button>
+                <button onclick="toggleMoreMenu()" id="nav-more" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-emerald-800 transition">
+                    <i class="fa-solid fa-grid-2 text-base mb-0.5"></i>
+                    <span class="text-[10px]">More</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- "More Modules" Slide-up Drawer -->
+        <div id="moreDrawer" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end justify-center" onclick="if(event.target===this) toggleMoreMenu()">
+            <div class="w-full max-w-lg bg-white rounded-t-3xl p-5 pb-8 shadow-2xl">
+                <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 text-base">All School Features</h3>
+                    <button onclick="toggleMoreMenu()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="switchTab('results'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-amber-50 border border-amber-200/70 text-amber-900 hover:bg-amber-100 transition">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                            <i class="fa-solid fa-award text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-center">Exam Results</span>
+                    </button>
+                    <button onclick="switchTab('notices'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-900 hover:bg-emerald-100 transition">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                            <i class="fa-solid fa-bullhorn text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-center">Notices & HW</span>
+                    </button>
+                    <button onclick="switchTab('timetable'); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-sky-50 border border-sky-200/70 text-sky-900 hover:bg-sky-100 transition">
+                        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                            <i class="fa-solid fa-calendar-days text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-center">Timetable & Info</span>
+                    </button>
+                    <button onclick="openAddStudentModal(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-purple-50 border border-purple-200/70 text-purple-900 hover:bg-purple-100 transition">
+                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                            <i class="fa-solid fa-user-plus text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-center">+ Add Student</span>
+                    </button>
+                    <button onclick="exportBackupJSON(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-200 transition">
+                        <div class="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                            <i class="fa-solid fa-download text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-center">Backup Data</span>
+                    </button>
+                    <button onclick="resetDemoData(); toggleMoreMenu()" class="flex flex-col items-center p-3 rounded-2xl bg-rose-50 border border-rose-200/70 text-rose-900 hover:bg-rose-100 transition">
+                        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                            <i class="fa-solid fa-rotate-left text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-center">Reset Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generic Modal Container -->
+        <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3" onclick="if(event.target===this) closeModal()">
+            <div id="modalCard" class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                <!-- Modal content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DATABASE & PRELOADED REGISTER RECORDS
+        // ==========================================
+        const STORAGE_KEY = 'jamia_chishtia_girls_school_v1';
+        const CLASSES_LIST = ['LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th'];
+
+        const INITIAL_DATA = {
+            students: [
+                {
+                    id: 'stu_1',
+                    name: 'Mahak',
+                    className: '1st',
+                    rollNo: '5',
+                    dob: '20/08/2015',
+                    enrollmentNo: '09',
+                    studentAadhaar: '507235581868',
+                    fatherName: 'Muvin Ahmad',
+                    fatherAadhaar: '336352028822',
+                    motherName: 'Soni Nisha',
+                    motherAadhaar: '334463116711',
+                    mobile: '8957127199',
+                    pinCode: '272199',
+                    address: 'Kamhariya, Post Nandaur, Dist Sant Kabir Nagar'
+                },
+                {
+                    id: 'stu_2',
+                    name: 'Tabassum Parveen',
+                    className: '1st',
+                    rollNo: '4',
+                    dob: '10/06/2013',
+                    enrollmentNo: '01',
+                    studentAadhaar: '327335615123',
+                    fatherName: 'Shah Mohamad',
+                    fatherAadhaar: '966676515232',
+                    motherName: 'Savana',
+                    motherAadhaar: '722054762806',
+                    mobile: '9838038713',
+                    pinCode: '272199',
+                    address: 'Kamhariya, Post Nandaur, Dist Sant Kabir Nagar'
+                },
+                {
+                    id: 'stu_3',
+                    name: 'Salma Khatoon',
+                    className: 'LKG',
+                    rollNo: '14',
+                    dob: '02/07/2016',
+                    enrollmentNo: '-',
+                    studentAadhaar: '721267916779',
+                    fatherName: 'Afsar Ali',
+                    fatherAadhaar: '987992393685',
+                    motherName: 'Nurama Khatoon',
+                    motherAadhaar: '522786699525',
+                    mobile: '9559309587',
+                    pinCode: '272125',
+                    address: 'Sikri urf Amahawa, Post Parsa Jhakria, Dist Sant Kabir Nagar'
+                },
+                {
+                    id: 'stu_4',
+                    name: 'Afsana Khatoon',
+                    className: 'LKG',
+                    rollNo: '16',
+                    dob: '06/05/2020',
+                    enrollmentNo: '145',
+                    studentAadhaar: '225287005137',
+                    fatherName: 'Sarvare Alam',
+                    fatherAadhaar: '449269335137',
+                    motherName: 'Jainab Khatoon',
+                    motherAadhaar: '631261586131',
+                    mobile: '9838148276',
+                    pinCode: '272199',
+                    address: 'Kharwaniya, Post Nandaur, Sant Kabir Nagar'
+                }
+            ],
+            attendance: {}, // { "YYYY-MM-DD": { "stu_1": "Present" } }
+            fees: [
+                { id: 'fee_1', studentId: 'stu_1', month: 'December 2026', amount: 500, status: 'Paid', date: '2026-12-05', receiptNo: 'JCGS-101' },
+                { id: 'fee_2', studentId: 'stu_2', month: 'December 2026', amount: 500, status: 'Pending', date: '', receiptNo: '' },
+                { id: 'fee_3', studentId: 'stu_3', month: 'December 2026', amount: 400, status: 'Paid', date: '2026-12-08', receiptNo: 'JCGS-102' },
+                { id: 'fee_4', studentId: 'stu_4', month: 'December 2026', amount: 400, status: 'Pending', date: '', receiptNo: '' }
+            ],
+            results: {
+                stu_1: { examName: 'Half-Yearly Exam 2026', urdu: 88, hindi: 84, english: 80, maths: 86, evs: 90 },
+                stu_2: { examName: 'Half-Yearly Exam 2026', urdu: 92, hindi: 87, english: 82, maths: 79, evs: 88 },
+                stu_3: { examName: 'Half-Yearly Exam 2026', urdu: 85, hindi: 80, english: 78, maths: 82, evs: 84 },
+                stu_4: { examName: 'Half-Yearly Exam 2026', urdu: 90, hindi: 86, english: 84, maths: 88, evs: 91 }
+            },
+            notices: [
+                {
+                    id: 'not_1',
+                    type: 'Notice',
+                    classTarget: 'All Classes (LKG – 5th)',
+                    title: 'School Timing & Uniform Notice',
+                    message: 'Sabhi parents ko ittila di jati hai ki school ka samay subah 8:30 baje se dopahar 1:30 baje tak hai. Bachchon ko saaf school uniform mein bhejein.',
+                    date: '2026-12-10'
+                },
+                {
+                    id: 'not_2',
+                    type: 'Homework',
+                    classTarget: 'Class 1st & LKG',
+                    title: 'Daily Home Revision',
+                    message: '1. Urdu: Alif se Ye tak yaad karein aur likhein.\n2. English: 5 Fruits names copy mein likhein.\n3. Maths: 1 se 50 tak counting revision.',
+                    date: '2026-12-12'
+                }
+            ],
+            timetable: {
+                'LKG': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Deeniyat & Dua', teacher: 'Aapa Sahiba' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu Qaida', teacher: 'Aapa Sahiba' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'English Alphabet', teacher: 'Miss Saima' },
+                    { period: '4th (11:15 - 12:00)', subject: 'Hindi Akshar', teacher: 'Miss Saima' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Counting & Rhymes', teacher: 'Aapa Sahiba' }
+                ],
+                'UKG': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Deeniyat & Nazra', teacher: 'Aapa Sahiba' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu Reading', teacher: 'Aapa Sahiba' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'English Words', teacher: 'Miss Saima' },
+                    { period: '4th (11:15 - 12:00)', subject: 'Maths Numbers', teacher: 'Miss Farhana' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & Drawing', teacher: 'Miss Saima' }
+                ],
+                '1st': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu', teacher: 'Aapa Sahiba' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'Mathematics', teacher: 'Miss Farhana' },
+                    { period: '4th (11:15 - 12:00)', subject: 'English', teacher: 'Miss Saima' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & EVS', teacher: 'Miss Farhana' }
+                ],
+                '2nd': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'Mathematics', teacher: 'Miss Farhana' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'Urdu', teacher: 'Aapa Sahiba' },
+                    { period: '4th (11:15 - 12:00)', subject: 'English', teacher: 'Miss Saima' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & GK', teacher: 'Miss Saima' }
+                ],
+                '3rd': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'English', teacher: 'Miss Saima' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'Mathematics', teacher: 'Miss Farhana' },
+                    { period: '4th (11:15 - 12:00)', subject: 'Urdu / Arabic', teacher: 'Aapa Sahiba' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & EVS', teacher: 'Miss Farhana' }
+                ],
+                '4th': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'Urdu / Arabic', teacher: 'Aapa Sahiba' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'English', teacher: 'Miss Saima' },
+                    { period: '4th (11:15 - 12:00)', subject: 'Mathematics', teacher: 'Miss Farhana' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & Science/EVS', teacher: 'Miss Farhana' }
+                ],
+                '5th': [
+                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'Mathematics', teacher: 'Miss Farhana' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'English Grammar', teacher: 'Miss Saima' },
+                    { period: '4th (11:15 - 12:00)', subject: 'Urdu Literature', teacher: 'Aapa Sahiba' },
+                    { period: '5th (12:00 - 1:00)', subject: 'Hindi & Social Studies', teacher: 'Miss Saima' }
+                ]
+            }
+        };
+
+        let db = loadDB();
+        let currentTab = 'home';
+        let selectedClassFilter = 'All';
+        let studentSearchQuery = '';
+        let attendanceDate = new Date().toISOString().split('T')[0];
+        let attendanceClass = 'All';
+        let timetableClass = '1st';
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+                    return JSON.parse(JSON.stringify(INITIAL_DATA));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error('Storage load error:', e);
+                return JSON.parse(JSON.stringify(INITIAL_DATA));
+            }
+        }
+
+        function saveDB() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                showToast('Error saving data locally');
+            }
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-800', 'bg-emerald-50', 'font-semibold');
+                btn.classList.add('text-slate-500');
+            });
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-500');
+                activeBtn.classList.add('text-emerald-800', 'bg-emerald-50', 'font-semibold');
+            } else {
+                const moreBtn = document.getElementById('nav-more');
+                if (moreBtn) {
+                    moreBtn.classList.remove('text-slate-500');
+                    moreBtn.classList.add('text-emerald-800', 'bg-emerald-50', 'font-semibold');
+                }
+            }
+            renderCurrentTab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMoreMenu() {
+            document.getElementById('moreDrawer').classList.toggle('hidden');
+        }
+
+        function openModal(html) {
+            document.getElementById('modalCard').innerHTML = html;
+            document.getElementById('modalBackdrop').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modalBackdrop').classList.add('hidden');
+        }
+
+        function renderCurrentTab() {
+            const container = document.getElementById('appContent');
+            switch (currentTab) {
+                case 'home': renderHome(container); break;
+                case 'students': renderStudents(container); break;
+                case 'attendance': renderAttendance(container); break;
+                case 'fees': renderFees(container); break;
+                case 'results': renderResults(container); break;
+                case 'notices': renderNotices(container); break;
+                case 'timetable': renderTimetable(container); break;
+                default: renderHome(container);
+            }
+        }
+
+        // ==========================================
+        // 2. HOME DASHBOARD
+        // ==========================================
+        function renderHome(container) {
+            const totalStudents = db.students.length;
+            const pendingFeesCount = db.fees.filter(f => f.status === 'Pending').length;
+            const todayAtt = db.attendance[attendanceDate] || {};
+            const presentCount = Object.values(todayAtt).filter(s => s === 'Present').length;
+
+            container.innerHTML = `
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-emerald-800 to-teal-700 rounded-3xl p-4 text-white shadow-md relative overflow-hidden">
+                    <div class="relative z-10">
+                        <p class="text-amber-300 text-xs font-semibold uppercase tracking-wider">School Management Portal</p>
+                        <h2 class="text-lg font-bold mt-0.5">Assalamu Alaikum</h2>
+                        <p class="text-xs text-emerald-100 mt-1 leading-relaxed">
+                            Manage student register, attendance, fees receipts, exam report cards, and notices for LKG to Class 5th.
+                        </p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button onclick="openAddStudentModal()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-plus"></i> + Add Student
+                            </button>
+                            <button onclick="switchTab('attendance')" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-double text-amber-300"></i> Attendance
+                            </button>
+                            <button onclick="switchTab('results')" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-award text-amber-300"></i> Report Card
+                            </button>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-book-quran text-7xl text-white/10 absolute -right-2 -bottom-2"></i>
+                </div>
+
+                <!-- 4 Quick Stats Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="switchTab('students')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer hover:border-emerald-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">LKG – 5th</span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-2">${totalStudents}</p>
+                        <p class="text-xs text-slate-500 font-medium">Total Students</p>
+                    </div>
+
+                    <div onclick="switchTab('attendance')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer hover:border-sky-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">Today</span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-2">${presentCount}/${totalStudents}</p>
+                        <p class="text-xs text-slate-500 font-medium">Present Today</p>
+                    </div>
+
+                    <div onclick="switchTab('fees')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer hover:border-amber-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                                <i class="fa-solid fa-indian-rupee-sign"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Due</span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-2">${pendingFeesCount}</p>
+                        <p class="text-xs text-slate-500 font-medium">Pending Fees</p>
+                    </div>
+
+                    <div onclick="switchTab('notices')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer hover:border-purple-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                                <i class="fa-solid fa-bullhorn"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">Active</span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-2">${db.notices.length}</p>
+                        <p class="text-xs text-slate-500 font-medium">Notices & HW</p>
+                    </div>
+                </div>
+
+                <!-- Quick Access Modules -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Quick Modules</h3>
+                    <div class="grid grid-cols-3 gap-2.5 text-xs">
+                        <button onclick="switchTab('results')" class="bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center gap-1.5 hover:border-amber-300 transition">
+                            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base"><i class="fa-solid fa-award"></i></span>
+                            <span class="font-semibold text-slate-700">Results</span>
+                        </button>
+                        <button onclick="switchTab('notices')" class="bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center gap-1.5 hover:border-emerald-300 transition">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base"><i class="fa-solid fa-book-open"></i></span>
+                            <span class="font-semibold text-slate-700">Homework</span>
+                        </button>
+                        <button onclick="switchTab('timetable')" class="bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center gap-1.5 hover:border-sky-300 transition">
+                            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base"><i class="fa-solid fa-clock"></i></span>
+                            <span class="font-semibold text-slate-700">Timetable</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Latest Notices Preview -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Latest Notices & Homework</h3>
+                        <button onclick="switchTab('notices')" class="text-xs font-semibold text-emerald-700 hover:underline">View All</button>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${db.notices.slice(0, 2).map(n => `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${n.type === 'Homework' ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800'}">
+                                        ${escapeHTML(n.type)} • ${escapeHTML(n.classTarget)}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400">${escapeHTML(n.date)}</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-800">${escapeHTML(n.title)}</h4>
+                                <p class="text-xs text-slate-600 mt-1 line-clamp-2 whitespace-pre-line">${escapeHTML(n.message)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 3. STUDENTS DIRECTORY & REGISTER
+        // ==========================================
+        function renderStudents(container) {
+            const filtered = db.students.filter(s => {
+                const matchesClass = selectedClassFilter === 'All' || s.className === selectedClassFilter;
+                const q = studentSearchQuery.toLowerCase();
+                const matchesQuery = !q ||
+                    s.name.toLowerCase().includes(q) ||
+                    (s.rollNo && s.rollNo.toLowerCase().includes(q)) ||
+                    (s.enrollmentNo && s.enrollmentNo.toLowerCase().includes(q)) ||
+                    (s.fatherName && s.fatherName.toLowerCase().includes(q)) ||
+                    (s.mobile && s.mobile.includes(q));
+                return matchesClass && matchesQuery;
+            });
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Student Register</h2>
+                        <p class="text-xs text-slate-500">Showing ${filtered.length} of ${db.students.length} students</p>
+                    </div>
+                    <button onclick="openAddStudentModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus"></i> Add Student
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" value="${escapeHTML(studentSearchQuery)}" oninput="studentSearchQuery = this.value; renderStudents(document.getElementById('appContent'))"
+                        placeholder="Search by Name, Roll No, Enrollment No, Father..."
+                        class="w-full bg-white border border-slate-200 rounded-2xl pl-9 pr-4 py-2.5 text-xs focus:outline-none focus:border-emerald-700">
+                </div>
+
+                <!-- Class Filter Chips -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    ${['All', ...CLASSES_LIST].map(cls => `
+                        <button onclick="selectedClassFilter='${cls}'; renderStudents(document.getElementById('appContent'))"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${selectedClassFilter === cls ? 'bg-emerald-800 text-white shadow-2xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+                            ${cls === 'All' ? 'All Classes' : 'Class ' + cls}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- Students List -->
+                <div class="space-y-2.5">
+                    ${filtered.length === 0 ? `
+                        <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
+                            <i class="fa-solid fa-user-slash text-3xl text-slate-300 mb-2"></i>
+                            <p class="text-sm font-semibold text-slate-600">No students found</p>
+                            <p class="text-xs text-slate-400 mt-1">Try changing class filter or add a new student.</p>
+                        </div>
+                    ` : filtered.map(s => `
+                        <div onclick="viewStudentProfile('${s.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs hover:border-emerald-300 transition cursor-pointer flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-900 font-extrabold text-sm flex items-center justify-center shrink-0">
+                                ${escapeHTML(s.name.charAt(0).toUpperCase())}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-sm text-slate-900 truncate">${escapeHTML(s.name)}</h4>
+                                    <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">
+                                        Class ${escapeHTML(s.className)} • Roll ${escapeHTML(s.rollNo || '-')}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 truncate mt-0.5">
+                                    D/o ${escapeHTML(s.fatherName)} • Enr: ${escapeHTML(s.enrollmentNo || '-')}
+                                </p>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">
+                                    <i class="fa-solid fa-phone text-[9px] text-emerald-600 mr-1"></i>${escapeHTML(s.mobile)} • ${escapeHTML(s.address)}
+                                </p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function viewStudentProfile(id) {
+            const s = db.students.find(x => x.id === id);
+            if (!s) return;
+
+            openModal(`
+                <div class="islamic-pattern text-white p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Student Register Record</span>
+                        <h3 class="text-lg font-bold">${escapeHTML(s.name)}</h3>
+                    </div>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="p-4 overflow-y-auto space-y-3 text-xs">
+                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Class</span>
+                            <strong class="text-slate-800 text-sm">${escapeHTML(s.className)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Roll No</span>
+                            <strong class="text-slate-800 text-sm">${escapeHTML(s.rollNo || '-')}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Enrollment No</span>
+                            <strong class="text-slate-800 text-sm">${escapeHTML(s.enrollmentNo || '-')}</strong>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 bg-white border border-slate-100 rounded-2xl p-3">
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Date of Birth (D.O.B):</span>
+                            <span class="font-semibold text-slate-800">${escapeHTML(s.dob || '-')}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Student Aadhaar No:</span>
+                            <span class="font-mono font-semibold text-slate-800">${escapeHTML(s.studentAadhaar || '-')}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Father's Name:</span>
+                            <span class="font-semibold text-slate-800">${escapeHTML(s.fatherName || '-')}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Father Aadhaar No:</span>
+                            <span class="font-mono font-semibold text-slate-800">${escapeHTML(s.fatherAadhaar || '-')}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Mother's Name:</span>
+                            <span class="font-semibold text-slate-800">${escapeHTML(s.motherName || '-')}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Mother Aadhaar No:</span>
+                            <span class="font-mono font-semibold text-slate-800">${escapeHTML(s.motherAadhaar || '-')}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Mobile No:</span>
+                            <a href="tel:${escapeHTML(s.mobile)}" class="font-bold text-emerald-700 underline">${escapeHTML(s.mobile || '-')}</a>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Pin Code:</span>
+                            <span class="font-semibold text-slate-800">${escapeHTML(s.pinCode || '-')}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block mb-0.5">Full Address:</span>
+                            <p class="font-medium text-slate-800 bg-slate-50 p-2 rounded-xl">${escapeHTML(s.address || '-')}</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="openIDCardModal('${s.id}')" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-id-card"></i> Print ID Card
+                        </button>
+                        <button onclick="openAddStudentModal('${s.id}')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Record
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <a href="tel:${escapeHTML(s.mobile)}" class="text-emerald-700 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-phone"></i> Call Parent
+                        </a>
+                        <button onclick="deleteStudent('${s.id}')" class="text-rose-600 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-trash"></i> Delete Student
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openAddStudentModal(editId = null) {
+            const existing = editId ? db.students.find(s => s.id === editId) : null;
+            openModal(`
+                <div class="islamic-pattern text-white p-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold">${existing ? 'Edit Student Record' : 'Add New Student'}</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveStudentForm(event, '${editId || ''}')" class="p-4 overflow-y-auto space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="col-span-2">
+                            <label class="font-semibold text-slate-700 block mb-1">Student Name *</label>
+                            <input required name="name" value="${escapeHTML(existing?.name || '')}" placeholder="e.g. Mahak" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Class *</label>
+                            <select name="className" class="w-full border border-slate-200 rounded-xl p-2.5 bg-white">
+                                ${CLASSES_LIST.map(c => `<option value="${c}" ${existing?.className === c ? 'selected' : ''}>Class ${c}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Roll No *</label>
+                            <input required name="rollNo" value="${escapeHTML(existing?.rollNo || '')}" placeholder="e.g. 5" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Date of Birth (D.O.B)</label>
+                            <input name="dob" value="${escapeHTML(existing?.dob || '')}" placeholder="DD/MM/YYYY" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Enrollment No</label>
+                            <input name="enrollmentNo" value="${escapeHTML(existing?.enrollmentNo || '')}" placeholder="e.g. 09" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="font-semibold text-slate-700 block mb-1">Student Aadhaar No</label>
+                            <input name="studentAadhaar" maxlength="12" value="${escapeHTML(existing?.studentAadhaar || '')}" placeholder="12-digit Aadhaar Number" class="w-full border border-slate-200 rounded-xl p-2.5 font-mono">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Father's Name *</label>
+                            <input required name="fatherName" value="${escapeHTML(existing?.fatherName || '')}" placeholder="Father Name" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Father Aadhaar No</label>
+                            <input name="fatherAadhaar" maxlength="12" value="${escapeHTML(existing?.fatherAadhaar || '')}" placeholder="12-digit Aadhaar" class="w-full border border-slate-200 rounded-xl p-2.5 font-mono">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Mother's Name</label>
+                            <input name="motherName" value="${escapeHTML(existing?.motherName || '')}" placeholder="Mother Name" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Mother Aadhaar No</label>
+                            <input name="motherAadhaar" maxlength="12" value="${escapeHTML(existing?.motherAadhaar || '')}" placeholder="12-digit Aadhaar" class="w-full border border-slate-200 rounded-xl p-2.5 font-mono">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Mobile No *</label>
+                            <input required type="tel" name="mobile" maxlength="10" value="${escapeHTML(existing?.mobile || '')}" placeholder="10-digit Mobile" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Pin Code</label>
+                            <input name="pinCode" maxlength="6" value="${escapeHTML(existing?.pinCode || '272199')}" placeholder="272199" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="font-semibold text-slate-700 block mb-1">Address</label>
+                            <textarea name="address" rows="2" placeholder="Village, Post, Dist Sant Kabir Nagar" class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHTML(existing?.address || '')}</textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-md">
+                        ${existing ? 'Update Student Record' : 'Save Student to Register'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function saveStudentForm(e, editId) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const record = {
+                id: editId || 'stu_' + Date.now(),
+                name: fd.get('name').trim(),
+                className: fd.get('className'),
+                rollNo: fd.get('rollNo').trim(),
+                dob: fd.get('dob').trim(),
+                enrollmentNo: fd.get('enrollmentNo').trim() || '-',
+                studentAadhaar: fd.get('studentAadhaar').trim(),
+                fatherName: fd.get('fatherName').trim(),
+                fatherAadhaar: fd.get('fatherAadhaar').trim(),
+                motherName: fd.get('motherName').trim(),
+                motherAadhaar: fd.get('motherAadhaar').trim(),
+                mobile: fd.get('mobile').trim(),
+                pinCode: fd.get('pinCode').trim(),
+                address: fd.get('address').trim()
+            };
+
+            if (editId) {
+                const idx = db.students.findIndex(s => s.id === editId);
+                if (idx > -1) db.students[idx] = record;
+                showToast('Student record updated!');
+            } else {
+                db.students.unshift(record);
+                db.fees.unshift({
+                    id: 'fee_' + Date.now(),
+                    studentId: record.id,
+                    month: 'December 2026',
+                    amount: ['LKG', 'UKG'].includes(record.className) ? 400 : 500,
+                    status: 'Pending',
+                    date: '',
+                    receiptNo: ''
+                });
+                showToast('New student added to register!');
+            }
+            saveDB();
+            closeModal();
+            if (currentTab === 'students') renderStudents(document.getElementById('appContent'));
+            else renderHome(document.getElementById('appContent'));
+        }
+
+        function deleteStudent(id) {
+            db.students = db.students.filter(s => s.id !== id);
+            db.fees = db.fees.filter(f => f.studentId !== id);
+            delete db.results[id];
+            saveDB();
+            closeModal();
+            showToast('Student removed from register.');
+            renderCurrentTab();
+        }
+
+        function openIDCardModal(id) {
+            const s = db.students.find(x => x.id === id);
+            if (!s) return;
+            openModal(`
+                <div class="p-4 bg-slate-100 flex items-center justify-between no-print">
+                    <span class="font-bold text-xs text-slate-700">Student Identity Card</span>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="printableArea" class="p-5">
+                    <div class="border-2 border-emerald-800 rounded-3xl overflow-hidden bg-white shadow-md">
+                        <div class="islamic-pattern text-white p-3.5 text-center">
+                            <h3 class="font-extrabold text-sm tracking-wide">JAMIA CHISHTIA GIRLS SCHOOL</h3>
+                            <p class="text-[10px] text-emerald-100">Mehdawal road kharwaniya near Dharam Kanta</p>
+                            <p class="text-[10px] text-amber-300 font-semibold">Ph: 7408943344</p>
+                        </div>
+                        <div class="p-4 text-center">
+                            <span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase">Student ID Card</span>
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-900 font-extrabold text-2xl flex items-center justify-center mx-auto my-2.5 border-2 border-emerald-700">
+                                ${escapeHTML(s.name.charAt(0).toUpperCase())}
+                            </div>
+                            <h4 class="font-extrabold text-base text-slate-900">${escapeHTML(s.name)}</h4>
+                            <p class="text-xs font-bold text-emerald-800">Class: ${escapeHTML(s.className)} | Roll No: ${escapeHTML(s.rollNo)}</p>
+                            <div class="mt-3 text-left text-[11px] space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                                <p><strong>Enr. No:</strong> ${escapeHTML(s.enrollmentNo || '-')}</p>
+                                <p><strong>D.O.B:</strong> ${escapeHTML(s.dob || '-')}</p>
+                                <p><strong>Father:</strong> ${escapeHTML(s.fatherName)}</p>
+                                <p><strong>Mother:</strong> ${escapeHTML(s.motherName || '-')}</p>
+                                <p><strong>Mobile:</strong> ${escapeHTML(s.mobile)}</p>
+                                <p><strong>Address:</strong> ${escapeHTML(s.address)} (${escapeHTML(s.pinCode)})</p>
+                            </div>
+                            <div class="mt-4 pt-2 border-t border-dashed border-slate-300 flex justify-between items-end text-[10px] text-slate-500">
+                                <span>Session: 2026-27</span>
+                                <span class="font-bold text-slate-800">Principal Signature</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 no-print">
+                    <button onclick="window.print()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i> Print / Save PDF ID Card
+                    </button>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // 4. DAILY ATTENDANCE
+        // ==========================================
+        function renderAttendance(container) {
+            const list = db.students.filter(s => attendanceClass === 'All' || s.className === attendanceClass);
+            if (!db.attendance[attendanceDate]) db.attendance[attendanceDate] = {};
+            const dayRecord = db.attendance[attendanceDate];
+
+            let present = 0, absent = 0, leave = 0;
+            list.forEach(s => {
+                const st = dayRecord[s.id];
+                if (st === 'Present') present++;
+                else if (st === 'Absent') absent++;
+                else if (st === 'Leave') leave++;
+            });
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Daily Attendance</h2>
+                        <p class="text-xs text-slate-500">Mark Present, Absent or Leave</p>
+                    </div>
+                    <button onclick="shareAttendanceWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-brands fa-whatsapp"></i> Share
+                    </button>
+                </div>
+
+                <!-- Date & Class Controls -->
+                <div class="grid grid-cols-2 gap-2.5 bg-white p-3 rounded-2xl border border-slate-100 shadow-xs text-xs">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Select Date</label>
+                        <input type="date" value="${attendanceDate}" onchange="attendanceDate=this.value; renderAttendance(document.getElementById('appContent'))"
+                            class="w-full border border-slate-200 rounded-xl p-2 font-semibold text-slate-700">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Filter Class</label>
+                        <select onchange="attendanceClass=this.value; renderAttendance(document.getElementById('appContent'))"
+                            class="w-full border border-slate-200 rounded-xl p-2 font-semibold text-slate-700 bg-white">
+                            <option value="All" ${attendanceClass === 'All' ? 'selected' : ''}>All Classes</option>
+                            ${CLASSES_LIST.map(c => `<option value="${c}" ${attendanceClass === c ? 'selected' : ''}>Class ${c}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Summary Pills -->
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+                        <strong class="text-base text-emerald-800 block">${present}</strong>
+                        <span class="text-[11px] font-semibold text-emerald-700">Present</span>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5">
+                        <strong class="text-base text-rose-800 block">${absent}</strong>
+                        <span class="text-[11px] font-semibold text-rose-700">Absent</span>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+                        <strong class="text-base text-amber-800 block">${leave}</strong>
+                        <span class="text-[11px] font-semibold text-amber-700">Leave</span>
+                    </div>
+                </div>
+
+                <!-- Mark All Present Shortcut -->
+                <div class="flex justify-end">
+                    <button onclick="markAllPresent()" class="text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded-xl transition">
+                        <i class="fa-solid fa-check-double mr-1"></i> Mark All Present
+                    </button>
+                </div>
+
+                <!-- Student Attendance Cards -->
+                <div class="space-y-2.5">
+                    ${list.map(s => {
+                        const status = dayRecord[s.id] || '';
+                        return `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm text-slate-800 truncate">${escapeHTML(s.name)}</h4>
+                                    <p class="text-[11px] text-slate-500">Class ${escapeHTML(s.className)} • Roll ${escapeHTML(s.rollNo)}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button onclick="setStudentAttendance('${s.id}', 'Present')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${status === 'Present' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}">P</button>
+                                    <button onclick="setStudentAttendance('${s.id}', 'Absent')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${status === 'Absent' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}">A</button>
+                                    <button onclick="setStudentAttendance('${s.id}', 'Leave')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${status === 'Leave' ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}">L</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function setStudentAttendance(studentId, status) {
+            if (!db.attendance[attendanceDate]) db.attendance[attendanceDate] = {};
+            db.attendance[attendanceDate][studentId] = status;
+            saveDB();
+            renderAttendance(document.getElementById('appContent'));
+        }
+
+        function markAllPresent() {
+            if (!db.attendance[attendanceDate]) db.attendance[attendanceDate] = {};
+            const list = db.students.filter(s => attendanceClass === 'All' || s.className === attendanceClass);
+            list.forEach(s => {
+                db.attendance[attendanceDate][s.id] = 'Present';
+            });
+            saveDB();
+            showToast('All students marked Present!');
+            renderAttendance(document.getElementById('appContent'));
+        }
+
+        function shareAttendanceWhatsApp() {
+            const dayRecord = db.attendance[attendanceDate] || {};
+            let lines = [`*Jamia Chishtia Girls School*`, `Attendance Report (${attendanceDate}):`, ``];
+            db.students.forEach(s => {
+                const st = dayRecord[s.id] || 'Not Marked';
+                lines.push(`• ${s.name} (${s.className}): *${st}*`);
+            });
+            const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+            window.open(url, '_blank');
+        }
+
+        // ==========================================
+        // 5. FEES MANAGEMENT & RECEIPT
+        // ==========================================
+        function renderFees(container) {
+            const totalCollected = db.fees.filter(f => f.status === 'Paid').reduce((sum, f) => sum + Number(f.amount), 0);
+            const totalPending = db.fees.filter(f => f.status === 'Pending').reduce((sum, f) => sum + Number(f.amount), 0);
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Fees Register</h2>
+                        <p class="text-xs text-slate-500">Track student fees & print receipts</p>
+                    </div>
+                    <button onclick="openAddFeeModal()" class="bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs">
+                        + Add Fee Entry
+                    </button>
+                </div>
+
+                <!-- Fee Totals -->
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl">
+                        <span class="text-emerald-700 font-semibold block">Total Collected</span>
+                        <strong class="text-xl font-extrabold text-emerald-900 mt-0.5 block">₹${totalCollected}</strong>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-2xl">
+                        <span class="text-rose-700 font-semibold block">Total Pending</span>
+                        <strong class="text-xl font-extrabold text-rose-900 mt-0.5 block">₹${totalPending}</strong>
+                    </div>
+                </div>
+
+                <!-- Fee Records List -->
+                <div class="space-y-2.5">
+                    ${db.fees.map(f => {
+                        const s = db.students.find(x => x.id === f.studentId);
+                        if (!s) return '';
+                        const isPaid = f.status === 'Paid';
+                        return `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${escapeHTML(s.name)}</h4>
+                                        <p class="text-[11px] text-slate-500">Class ${escapeHTML(s.className)} • Roll ${escapeHTML(s.rollNo)} • ${escapeHTML(f.month)}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <strong class="text-sm font-extrabold text-slate-900 block">₹${f.amount}</strong>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                            ${f.status}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                                    ${isPaid ? `
+                                        <span class="text-[11px] text-slate-400">Receipt: ${escapeHTML(f.receiptNo)} (${escapeHTML(f.date)})</span>
+                                        <button onclick="openFeeReceiptModal('${f.id}')" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold px-3 py-1.5 rounded-xl">
+                                            <i class="fa-solid fa-receipt mr-1"></i> Receipt
+                                        </button>
+                                    ` : `
+                                        <a href="https://wa.me/91${escapeHTML(s.mobile)}?text=${encodeURIComponent(`Assalamu Alaikum, Jamia Chishtia Girls School ki taraf se ittila di jati hai ki ${s.name} (Class ${s.className}) ki ${f.month} ki fees ₹${f.amount} jama karni baki hai.`)}" target="_blank" class="text-emerald-700 font-semibold flex items-center gap-1">
+                                            <i class="fa-brands fa-whatsapp"></i> Reminder
+                                        </a>
+                                        <button onclick="markFeePaid('${f.id}')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl">
+                                            Collect ₹${f.amount}
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function markFeePaid(feeId) {
+            const f = db.fees.find(x => x.id === feeId);
+            if (!f) return;
+            f.status = 'Paid';
+            f.date = new Date().toISOString().split('T')[0];
+            f.receiptNo = 'JCGS-' + Math.floor(100 + Math.random() * 900);
+            saveDB();
+            showToast('Fee collected & receipt generated!');
+            renderFees(document.getElementById('appContent'));
+        }
+
+        function openAddFeeModal() {
+            openModal(`
+                <div class="islamic-pattern text-white p-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold">Add Fee Record</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveNewFeeEntry(event)" class="p-4 space-y-3 text-xs">
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Select Student *</label>
+                        <select name="studentId" class="w-full border border-slate-200 rounded-xl p-2.5 bg-white">
+                            ${db.students.map(s => `<option value="${s.id}">${escapeHTML(s.name)} (Class ${escapeHTML(s.className)})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Fee Month / Description *</label>
+                        <input required name="month" value="January 2027" class="w-full border border-slate-200 rounded-xl p-2.5">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Amount (₹) *</label>
+                            <input required type="number" name="amount" value="500" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Status</label>
+                            <select name="status" class="w-full border border-slate-200 rounded-xl p-2.5 bg-white">
+                                <option value="Paid">Paid</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl">Save Fee Entry</button>
+                </form>
+            `);
+        }
+
+        function saveNewFeeEntry(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const status = fd.get('status');
+            db.fees.unshift({
+                id: 'fee_' + Date.now(),
+                studentId: fd.get('studentId'),
+                month: fd.get('month').trim(),
+                amount: Number(fd.get('amount')),
+                status: status,
+                date: status === 'Paid' ? new Date().toISOString().split('T')[0] : '',
+                receiptNo: status === 'Paid' ? 'JCGS-' + Math.floor(100 + Math.random() * 900) : ''
+            });
+            saveDB();
+            closeModal();
+            showToast('Fee record added!');
+            renderFees(document.getElementById('appContent'));
+        }
+
+        function openFeeReceiptModal(feeId) {
+            const f = db.fees.find(x => x.id === feeId);
+            const s = db.students.find(x => x.id === f?.studentId);
+            if (!f || !s) return;
+
+            openModal(`
+                <div class="p-4 bg-slate-100 flex items-center justify-between no-print">
+                    <span class="font-bold text-xs text-slate-700">Official Fee Receipt</span>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="printableArea" class="p-5">
+                    <div class="border-2 border-emerald-800 rounded-3xl p-4 bg-white space-y-3 text-xs">
+                        <div class="text-center border-b border-slate-200 pb-3">
+                            <h3 class="font-extrabold text-base text-emerald-900">JAMIA CHISHTIA GIRLS SCHOOL</h3>
+                            <p class="text-[11px] text-slate-600">Mehdawal road kharwaniya near Dharam Kanta</p>
+                            <p class="text-[11px] font-semibold text-emerald-800">Contact: 7408943344</p>
+                            <span class="inline-block mt-1.5 bg-emerald-100 text-emerald-900 font-bold text-[10px] px-3 py-0.5 rounded-full">FEE RECEIPT</span>
+                        </div>
+                        <div class="flex justify-between text-[11px]">
+                            <span><strong>Receipt No:</strong> ${escapeHTML(f.receiptNo)}</span>
+                            <span><strong>Date:</strong> ${escapeHTML(f.date)}</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-2xl space-y-1.5 border border-slate-100">
+                            <p><strong>Student Name:</strong> ${escapeHTML(s.name)}</p>
+                            <p><strong>Father's Name:</strong> ${escapeHTML(s.fatherName)}</p>
+                            <p><strong>Class & Roll No:</strong> Class ${escapeHTML(s.className)} (Roll ${escapeHTML(s.rollNo)})</p>
+                            <p><strong>Fee Month:</strong> ${escapeHTML(f.month)}</p>
+                        </div>
+                        <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                            <span class="font-bold text-emerald-900">Amount Paid:</span>
+                            <strong class="text-lg font-extrabold text-emerald-900">₹${f.amount}.00</strong>
+                        </div>
+                        <div class="pt-4 flex justify-between items-end text-[10px] text-slate-500">
+                            <span>Status: PAID</span>
+                            <span class="font-bold text-slate-800 border-t border-slate-400 pt-1 px-2">Cashier / Principal</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 no-print">
+                    <button onclick="window.print()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i> Print / Save Receipt
+                    </button>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // 6. EXAM RESULTS & REPORT CARD
+        // ==========================================
+        function renderResults(container) {
+            container.innerHTML = `
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Exam Results & Report Cards</h2>
+                    <p class="text-xs text-slate-500">Edit subject marks & print official marksheets</p>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${db.students.map(s => {
+                        const r = db.results[s.id] || { examName: 'Annual Exam 2026', urdu: 0, hindi: 0, english: 0, maths: 0, evs: 0 };
+                        const total = Number(r.urdu) + Number(r.hindi) + Number(r.english) + Number(r.maths) + Number(r.evs);
+                        const pct = ((total / 500) * 100).toFixed(1);
+                        const grade = pct >= 85 ? 'A+' : pct >= 70 ? 'A' : pct >= 55 ? 'B' : pct >= 33 ? 'C' : 'Fail';
+
+                        return `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${escapeHTML(s.name)}</h4>
+                                        <p class="text-[11px] text-slate-500">Class ${escapeHTML(s.className)} • Roll ${escapeHTML(s.rollNo)}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="bg-emerald-100 text-emerald-900 font-extrabold text-xs px-2.5 py-1 rounded-xl">
+                                            ${pct}% (${grade})
+                                        </span>
+                                        <span class="block text-[10px] text-slate-400 mt-0.5">${total}/500</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+                                    <button onclick="openEditMarksModal('${s.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2 rounded-xl">
+                                        <i class="fa-solid fa-pen mr-1"></i> Enter Marks
+                                    </button>
+                                    <button onclick="openReportCardModal('${s.id}')" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 rounded-xl">
+                                        <i class="fa-solid fa-file-lines mr-1"></i> Report Card
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openEditMarksModal(studentId) {
+            const s = db.students.find(x => x.id === studentId);
+            const r = db.results[studentId] || { examName: 'Half-Yearly Exam 2026', urdu: 0, hindi: 0, english: 0, maths: 0, evs: 0 };
+            openModal(`
+                <div class="islamic-pattern text-white p-4 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold">Enter Marks: ${escapeHTML(s.name)}</h3>
+                        <p class="text-[11px] text-emerald-200">Class ${escapeHTML(s.className)} • Roll No ${escapeHTML(s.rollNo)}</p>
+                    </div>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveStudentMarks(event, '${studentId}')" class="p-4 space-y-3 text-xs">
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Exam Title</label>
+                        <input required name="examName" value="${escapeHTML(r.examName)}" class="w-full border border-slate-200 rounded-xl p-2.5">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Urdu / Deeniyat (100)</label>
+                            <input required type="number" min="0" max="100" name="urdu" value="${r.urdu}" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Hindi (100)</label>
+                            <input required type="number" min="0" max="100" name="hindi" value="${r.hindi}" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">English (100)</label>
+                            <input required type="number" min="0" max="100" name="english" value="${r.english}" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Mathematics (100)</label>
+                            <input required type="number" min="0" max="100" name="maths" value="${r.maths}" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="font-semibold text-slate-700 block mb-1">EVS / General Knowledge (100)</label>
+                            <input required type="number" min="0" max="100" name="evs" value="${r.evs}" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl">Save Marks</button>
+                </form>
+            `);
+        }
+
+        function saveStudentMarks(e, studentId) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            db.results[studentId] = {
+                examName: fd.get('examName').trim(),
+                urdu: Number(fd.get('urdu')),
+                hindi: Number(fd.get('hindi')),
+                english: Number(fd.get('english')),
+                maths: Number(fd.get('maths')),
+                evs: Number(fd.get('evs'))
+            };
+            saveDB();
+            closeModal();
+            showToast('Exam marks saved!');
+            renderResults(document.getElementById('appContent'));
+        }
+
+        function openReportCardModal(studentId) {
+            const s = db.students.find(x => x.id === studentId);
+            const r = db.results[studentId] || { examName: 'Half-Yearly Exam 2026', urdu: 0, hindi: 0, english: 0, maths: 0, evs: 0 };
+            const total = Number(r.urdu) + Number(r.hindi) + Number(r.english) + Number(r.maths) + Number(r.evs);
+            const pct = ((total / 500) * 100).toFixed(1);
+            const grade = pct >= 85 ? 'A+' : pct >= 70 ? 'A' : pct >= 55 ? 'B' : pct >= 33 ? 'C' : 'Fail';
+
+            openModal(`
+                <div class="p-4 bg-slate-100 flex items-center justify-between no-print">
+                    <span class="font-bold text-xs text-slate-700">Student Report Card</span>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="printableArea" class="p-5 overflow-y-auto">
+                    <div class="border-2 border-emerald-800 rounded-3xl overflow-hidden bg-white text-xs">
+                        <div class="islamic-pattern text-white p-4 text-center">
+                            <h3 class="font-extrabold text-base">JAMIA CHISHTIA GIRLS SCHOOL</h3>
+                            <p class="text-[11px] text-emerald-100">Mehdawal road kharwaniya near Dharam Kanta</p>
+                            <p class="text-[11px] text-amber-300 font-semibold">Contact: 7408943344</p>
+                            <div class="mt-2 inline-block bg-amber-400 text-emerald-950 font-extrabold text-[10px] px-3 py-0.5 rounded-full uppercase">
+                                ${escapeHTML(r.examName)} - Report Card
+                            </div>
+                        </div>
+
+                        <div class="p-4 space-y-3">
+                            <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-[11px]">
+                                <p><strong>Name:</strong> ${escapeHTML(s.name)}</p>
+                                <p><strong>Class:</strong> ${escapeHTML(s.className)}</p>
+                                <p><strong>Father:</strong> ${escapeHTML(s.fatherName)}</p>
+                                <p><strong>Roll No:</strong> ${escapeHTML(s.rollNo)}</p>
+                                <p><strong>Mother:</strong> ${escapeHTML(s.motherName || '-')}</p>
+                                <p><strong>Enr. No:</strong> ${escapeHTML(s.enrollmentNo || '-')}</p>
+                            </div>
+
+                            <table class="w-full border-collapse border border-slate-200 text-left">
+                                <thead>
+                                    <tr class="bg-emerald-800 text-white">
+                                        <th class="p-2 border border-emerald-700">Subject</th>
+                                        <th class="p-2 border border-emerald-700 text-center">Max</th>
+                                        <th class="p-2 border border-emerald-700 text-center">Obtained</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="p-2 border border-slate-200">Urdu / Deeniyat</td><td class="p-2 border border-slate-200 text-center">100</td><td class="p-2 border border-slate-200 text-center font-bold">${r.urdu}</td></tr>
+                                    <tr><td class="p-2 border border-slate-200">Hindi</td><td class="p-2 border border-slate-200 text-center">100</td><td class="p-2 border border-slate-200 text-center font-bold">${r.hindi}</td></tr>
+                                    <tr><td class="p-2 border border-slate-200">English</td><td class="p-2 border border-slate-200 text-center">100</td><td class="p-2 border border-slate-200 text-center font-bold">${r.english}</td></tr>
+                                    <tr><td class="p-2 border border-slate-200">Mathematics</td><td class="p-2 border border-slate-200 text-center">100</td><td class="p-2 border border-slate-200 text-center font-bold">${r.maths}</td></tr>
+                                    <tr><td class="p-2 border border-slate-200">EVS / GK</td><td class="p-2 border border-slate-200 text-center">100</td><td class="p-2 border border-slate-200 text-center font-bold">${r.evs}</td></tr>
+                                    <tr class="bg-amber-50 font-extrabold">
+                                        <td class="p-2 border border-slate-200">Grand Total</td>
+                                        <td class="p-2 border border-slate-200 text-center">500</td>
+                                        <td class="p-2 border border-slate-200 text-center text-emerald-900">${total}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-2xl border border-emerald-200 font-bold text-emerald-950">
+                                <span>Percentage: ${pct}%</span>
+                                <span>Grade: ${grade}</span>
+                                <span>Result: ${pct >= 33 ? 'PASS' : 'FAIL'}</span>
+                            </div>
+
+                            <div class="pt-6 flex justify-between text-[10px] text-slate-600 font-semibold">
+                                <span class="border-t border-slate-400 pt-1 px-2">Class Teacher</span>
+                                <span class="border-t border-slate-400 pt-1 px-2">Principal Signature</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 pt-0 no-print">
+                    <button onclick="window.print()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i> Print / Save Report Card
+                    </button>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // 7. NOTICES & HOMEWORK
+        // ==========================================
+        function renderNotices(container) {
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Notices & Homework</h2>
+                        <p class="text-xs text-slate-500">Post notices & share directly on WhatsApp</p>
+                    </div>
+                    <button onclick="openAddNoticeModal()" class="bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs">
+                        + Post New
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    ${db.notices.map(n => {
+                        const waText = encodeURIComponent(`*Jamia Chishtia Girls School*\n(${n.type} - ${n.classTarget})\n*${n.title}*\n\n${n.message}\n\nContact: 7408943344`);
+                        return `
+                            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${n.type === 'Homework' ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800'}">
+                                        ${escapeHTML(n.type)} • ${escapeHTML(n.classTarget)}
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] text-slate-400">${escapeHTML(n.date)}</span>
+                                        <button onclick="deleteNotice('${n.id}')" class="text-slate-400 hover:text-rose-600 text-xs">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h3 class="font-bold text-sm text-slate-800">${escapeHTML(n.title)}</h3>
+                                <p class="text-xs text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${escapeHTML(n.message)}</p>
+                                <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
+                                    <a href="https://wa.me/?text=${waText}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
+                                        <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openAddNoticeModal() {
+            openModal(`
+                <div class="islamic-pattern text-white p-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold">Post Notice / Homework</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveNewNotice(event)" class="p-4 space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Type</label>
+                            <select name="type" class="w-full border border-slate-200 rounded-xl p-2.5 bg-white">
+                                <option value="Notice">School Notice</option>
+                                <option value="Homework">Daily Homework</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">For Class</label>
+                            <select name="classTarget" class="w-full border border-slate-200 rounded-xl p-2.5 bg-white">
+                                <option value="All Classes (LKG – 5th)">All Classes</option>
+                                ${CLASSES_LIST.map(c => `<option value="Class ${c}">Class ${c}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Title *</label>
+                        <input required name="title" placeholder="e.g. Holiday Notice / Today Homework" class="w-full border border-slate-200 rounded-xl p-2.5">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Message / Details *</label>
+                        <textarea required name="message" rows="4" placeholder="Write notice or homework details here..." class="w-full border border-slate-200 rounded-xl p-2.5"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl">Publish</button>
+                </form>
+            `);
+        }
+
+        function saveNewNotice(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            db.notices.unshift({
+                id: 'not_' + Date.now(),
+                type: fd.get('type'),
+                classTarget: fd.get('classTarget'),
+                title: fd.get('title').trim(),
+                message: fd.get('message').trim(),
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveDB();
+            closeModal();
+            showToast('Published successfully!');
+            renderNotices(document.getElementById('appContent'));
+        }
+
+        function deleteNotice(id) {
+            db.notices = db.notices.filter(n => n.id !== id);
+            saveDB();
+            showToast('Deleted.');
+            renderNotices(document.getElementById('appContent'));
+        }
+
+        // ==========================================
+        // 8. TIMETABLE & SCHOOL INFO
+        // ==========================================
+        function renderTimetable(container) {
+            const periods = db.timetable[timetableClass] || [];
+            container.innerHTML = `
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Class Timetable & Info</h2>
+                    <p class="text-xs text-slate-500">Daily schedule from LKG to Class 5th</p>
+                </div>
+
+                <!-- Class Selector Chips -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    ${CLASSES_LIST.map(cls => `
+                        <button onclick="timetableClass='${cls}'; renderTimetable(document.getElementById('appContent'))"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${timetableClass === cls ? 'bg-emerald-800 text-white' : 'bg-white text-slate-600 border border-slate-200'}">
+                            Class ${cls}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- Periods List -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-xs space-y-2.5">
+                    <h3 class="font-bold text-sm text-emerald-900 border-b border-slate-100 pb-2">
+                        Class ${timetableClass} Schedule
+                    </h3>
+                    ${periods.map(p => `
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs">
+                            <div>
+                                <span class="text-[10px] font-bold text-amber-700 block">${escapeHTML(p.period)}</span>
+                                <strong class="text-sm text-slate-800">${escapeHTML(p.subject)}</strong>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-900 font-semibold px-2.5 py-1 rounded-xl text-[11px]">
+                                ${escapeHTML(p.teacher)}
+                            </span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- School Contact Card -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-xs space-y-2 text-xs">
+                    <h3 class="font-bold text-sm text-slate-800">School Contact Details</h3>
+                    <p class="text-slate-600"><strong>School:</strong> Jamia Chishtia Girls School</p>
+                    <p class="text-slate-600"><strong>Address:</strong> Mehdawal road kharwaniya near Dharam Kanta, Sant Kabir Nagar</p>
+                    <p class="text-slate-600"><strong>Classes:</strong> LKG to 5th</p>
+                    <p class="text-slate-600"><strong>Phone:</strong> +91 7408943344</p>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <a href="tel:7408943344" class="bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-center">
+                            <i class="fa-solid fa-phone mr-1"></i> Call Office
+                        </a>
+                        <a href="https://wa.me/917408943344" target="_blank" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-center">
+                            <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 9. BACKUP & RESET HELPERS
+        // ==========================================
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(db, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Jamia_Chishtia_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup file downloaded!');
+        }
+
+        function resetDemoData() {
+            db = JSON.parse(JSON.stringify(INITIAL_DATA));
+            saveDB();
+            showToast('Original register data restored!');
+            renderCurrentTab();
+        }
+
+        // Launch App Directly
+        window.onload = function() {
+            renderCurrentTab();
+        };
+    </script>
+</body>
+</html>
