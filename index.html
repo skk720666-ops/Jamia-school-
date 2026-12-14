@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jamia Chishtia Girls School</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
@@ -52,7 +49,6 @@
 </head>
 <body class="text-slate-800 antialiased selection:bg-emerald-200">
 
-    <!-- App Wrapper -->
     <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl flex flex-col pb-24 relative">
 
         <!-- School Header -->
@@ -108,6 +104,7 @@
 
         <!-- Main Dynamic Content -->
         <main id="appContent" class="flex-1 px-4 pt-4 space-y-5">
+            <div class="text-center py-10 text-xs text-slate-400">Loading school data...</div>
         </main>
 
         <!-- Bottom Navigation Bar -->
@@ -196,13 +193,7 @@
     </div>
 
     <script>
-        // ==========================================
-        // 0. FIREBASE REALTIME DATABASE CONFIGURATION
-        // ==========================================
-        // Neeche quotes ke andar apna Firebase Realtime Database URL paste karein:
-        // Example: "https://jamia-school-app-default-rtdb.asia-southeast1.firebasedatabase.app"
         const FIREBASE_DB_URL = "https://jamia-school-default-rtdb.asia-southeast1.firebasedatabase.app";
-
         const STORAGE_KEY = 'jamia_chishtia_girls_school_v1';
         const CLASSES_LIST = ['LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th'];
 
@@ -334,4 +325,8 @@
                     { period: '5th (12:00 - 1:00)', subject: 'Hindi & GK', teacher: 'Miss Saima' }
                 ],
                 '3rd': [
-                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' }
+                    { period: '1st (8:30 - 9:15)', subject: 'Quran / Deeniyat', teacher: 'Maulana Sahab' },
+                    { period: '2nd (9:15 - 10:00)', subject: 'English', teacher: 'Miss Saima' },
+                    { period: '3rd (10:00 - 10:45)', subject: 'Mathematics', teacher: 'Miss Farhana' },
+                    { period: '4th (11:15 - 12:00)', subject: 'Urdu / Arabic', teacher: 'Aapa Sahiba' },
+                    { pe
