@@ -243,4 +243,713 @@
             var badge = document.getElementById("syncBadge");
             if (!badge) return;
             if (state === "live") {
-                badge.className = "text-[10px] font-bold bg-emerald-500/25 text-emerald-200 border border-emera
+                badge.className = "text-[10px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1";
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ' + label;
+            } else if (state === "syncing") {
+                badge.className = "text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40 px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1";
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> ' + label;
+            } else {
+                badge.className = "text-[10px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/40 px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1";
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ' + label;
+            }
+        }
+
+        function saveDB() {
+            var serialized = JSON.stringify(db);
+            lastSyncedJSON = serialized;
+            try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+            if (!isFirebaseConfigured) return;
+
+            setSyncBadge("syncing", "Saving...");
+            var cleanUrl = FIREBASE_DB_URL.replace(/\/$/, "") + "/schoolData.json";
+            fetch(cleanUrl, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: serialized
+            }).then(function(res) {
+                if (!res.ok) throw new Error("Write failed");
+                setSyncBadge("live", "Live Synced");
+            }).catch(function() {
+                setSyncBadge("offline", "Check Rules");
+            });
+        }
+
+        function syncFromFirebase(isInitial) {
+            if (!isFirebaseConfigured) {
+                setSyncBadge("offline", "Local Only");
+                return;
+            }
+            var cleanUrl = FIREBASE_DB_URL.replace(/\/$/, "") + "/schoolData.json?t=" + Date.now();
+            fetch(cleanUrl).then(function(res) {
+                if (!res.ok) throw new Error("Read failed");
+                return res.json();
+            }).then(function(cloudData) {
+                if (!cloudData) {
+                    saveDB();
+                    return;
+                }
+                var normalized = normalizeDB(cloudData);
+                var cloudStr = JSON.stringify(normalized);
+                if (cloudStr !== lastSyncedJSON) {
+                    db = normalized;
+                    lastSyncedJSON = cloudStr;
+                    localStorage.setItem(STORAGE_KEY, cloudStr);
+                    if (document.getElementById("modalBackdrop").classList.contains("hidden")) {
+                        renderCurrentTab();
+                    }
+                }
+                setSyncBadge("live", "Live Synced");
+            }).catch(function() {
+                if (isInitial) setSyncBadge("offline", "Check Rules");
+            });
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function showToast(msg) {
+            var toast = document.getElementById("toast");
+            document.getElementById("toastMsg").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(function() { toast.classList.add("hidden"); }, 2500);
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll(".nav-btn").forEach(function(btn) {
+                btn.classList.remove("text-emerald-800", "bg-emerald-50", "font-semibold");
+                btn.classList.add("text-slate-500");
+            });
+            var activeBtn = document.getElementById("nav-" + tab) || document.getElementById("nav-more");
+            if (activeBtn) {
+                activeBtn.classList.remove("text-slate-500");
+                activeBtn.classList.add("text-emerald-800", "bg-emerald-50", "font-semibold");
+            }
+            renderCurrentTab();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function toggleMoreMenu() {
+            document.getElementById("moreDrawer").classList.toggle("hidden");
+        }
+
+        function openModal(html) {
+            document.getElementById("modalCard").innerHTML = html;
+            document.getElementById("modalBackdrop").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("modalBackdrop").classList.add("hidden");
+        }
+
+        function renderCurrentTab() {
+            var container = document.getElementById("appContent");
+            if (!container) return;
+            try {
+                if (currentTab === "home") renderHome(container);
+                else if (currentTab === "students") renderStudents(container);
+                else if (currentTab === "attendance") renderAttendance(container);
+                else if (currentTab === "fees") renderFees(container);
+                else if (currentTab === "results") renderResults(container);
+                else if (currentTab === "notices") renderNotices(container);
+                else if (currentTab === "timetable") renderTimetable(container);
+                else renderHome(container);
+            } catch (err) {
+                container.innerHTML = '<div class="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-2xl text-xs"><strong>Error:</strong> ' + escapeHTML(err.message) + '</div>';
+            }
+        }
+
+        function renderHome(container) {
+            var totalStudents = db.students.length;
+            var pendingFeesCount = db.fees.filter(function(f) { return f.status === "Pending"; }).length;
+            var todayAtt = db.attendance[attendanceDate] || {};
+            var presentCount = Object.values(todayAtt).filter(function(s) { return s === "Present"; }).length;
+
+            var noticesHtml = db.notices.slice(0, 2).map(function(n) {
+                var badgeCls = n.type === "Homework" ? "bg-purple-100 text-purple-800" : "bg-amber-100 text-amber-800";
+                return '<div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">' +
+                    '<div class="flex items-center justify-between mb-1">' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + badgeCls + '">' + escapeHTML(n.type) + ' • ' + escapeHTML(n.classTarget) + '</span>' +
+                    '<span class="text-[10px] text-slate-400">' + escapeHTML(n.date) + '</span></div>' +
+                    '<h4 class="font-bold text-sm text-slate-800">' + escapeHTML(n.title) + '</h4>' +
+                    '<p class="text-xs text-slate-600 mt-1 line-clamp-2">' + escapeHTML(n.message) + '</p></div>';
+            }).join("");
+
+            container.innerHTML =
+                '<div class="bg-gradient-to-r from-emerald-800 to-teal-700 rounded-3xl p-4 text-white shadow-md relative overflow-hidden">' +
+                    '<div class="relative z-10">' +
+                        '<p class="text-amber-300 text-xs font-semibold uppercase tracking-wider">School Management Portal</p>' +
+                        '<h2 class="text-lg font-bold mt-0.5">Assalamu Alaikum</h2>' +
+                        '<p class="text-xs text-emerald-100 mt-1 leading-relaxed">Manage student register, attendance, fees receipts, exam report cards, and notices for LKG to Class 5th.</p>' +
+                        '<div class="mt-3 flex flex-wrap gap-2">' +
+                            '<button onclick="openAddStudentModal()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-user-plus"></i> + Add Student</button>' +
+                            '<button onclick="switchTab(\'attendance\')" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-check-double text-amber-300"></i> Attendance</button>' +
+                            '<button onclick="switchTab(\'results\')" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-award text-amber-300"></i> Report Card</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<i class="fa-solid fa-book-quran text-7xl text-white/10 absolute -right-2 -bottom-2"></i>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-3">' +
+                    '<div onclick="switchTab(\'students\')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer"><div class="flex items-center justify-between"><span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center"><i class="fa-solid fa-user-graduate"></i></span><span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">LKG – 5th</span></div><p class="text-2xl font-extrabold text-slate-800 mt-2">' + totalStudents + '</p><p class="text-xs text-slate-500 font-medium">Total Students</p></div>' +
+                    '<div onclick="switchTab(\'attendance\')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer"><div class="flex items-center justify-between"><span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></span><span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">Today</span></div><p class="text-2xl font-extrabold text-slate-800 mt-2">' + presentCount + '/' + totalStudents + '</p><p class="text-xs text-slate-500 font-medium">Present Today</p></div>' +
+                    '<div onclick="switchTab(\'fees\')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer"><div class="flex items-center justify-between"><span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></span><span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Due</span></div><p class="text-2xl font-extrabold text-slate-800 mt-2">' + pendingFeesCount + '</p><p class="text-xs text-slate-500 font-medium">Pending Fees</p></div>' +
+                    '<div onclick="switchTab(\'notices\')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer"><div class="flex items-center justify-between"><span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-bullhorn"></i></span><span class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">Active</span></div><p class="text-2xl font-extrabold text-slate-800 mt-2">' + db.notices.length + '</p><p class="text-xs text-slate-500 font-medium">Notices & HW</p></div>' +
+                '</div>' +
+                '<div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Quick Modules</h3>' +
+                '<div class="grid grid-cols-3 gap-2.5 text-xs">' +
+                    '<button onclick="switchTab(\'results\')" class="bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center gap-1.5"><span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base"><i class="fa-solid fa-award"></i></span><span class="font-semibold text-slate-700">Results</span></button>' +
+                    '<button onclick="switchTab(\'notices\')" class="bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center gap-1.5"><span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base"><i class="fa-solid fa-book-open"></i></span><span class="font-semibold text-slate-700">Homework</span></button>' +
+                    '<button onclick="switchTab(\'timetable\')" class="bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center gap-1.5"><span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base"><i class="fa-solid fa-clock"></i></span><span class="font-semibold text-slate-700">Timetable</span></button>' +
+                '</div></div>' +
+                '<div><div class="flex items-center justify-between mb-2.5"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Latest Notices & Homework</h3><button onclick="switchTab(\'notices\')" class="text-xs font-semibold text-emerald-700">View All</button></div><div class="space-y-2.5">' + noticesHtml + '</div></div>';
+        }
+
+        function renderStudents(container) {
+            var filtered = db.students.filter(function(s) {
+                var matchesClass = selectedClassFilter === "All" || s.className === selectedClassFilter;
+                var q = studentSearchQuery.toLowerCase();
+                var matchesQuery = !q || (s.name && s.name.toLowerCase().indexOf(q) > -1) || (s.rollNo && s.rollNo.toLowerCase().indexOf(q) > -1) || (s.fatherName && s.fatherName.toLowerCase().indexOf(q) > -1) || (s.mobile && s.mobile.indexOf(q) > -1);
+                return matchesClass && matchesQuery;
+            });
+
+            var chips = ["All"].concat(CLASSES_LIST).map(function(cls) {
+                var active = selectedClassFilter === cls ? "bg-emerald-800 text-white" : "bg-white text-slate-600 border border-slate-200";
+                return '<button onclick="selectedClassFilter=\'' + cls + '\'; renderStudents(document.getElementById(\'appContent\'))" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 ' + active + '">' + (cls === "All" ? "All Classes" : "Class " + cls) + '</button>';
+            }).join("");
+
+            var listHtml = filtered.length === 0 ? '<div class="bg-white rounded-3xl p-8 text-center border border-slate-100"><p class="text-sm font-semibold text-slate-600">No students found</p></div>' : filtered.map(function(s) {
+                return '<div onclick="viewStudentProfile(\'' + s.id + '\')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs cursor-pointer flex items-center gap-3">' +
+                    '<div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-900 font-extrabold text-sm flex items-center justify-center shrink-0">' + escapeHTML(s.name.charAt(0).toUpperCase()) + '</div>' +
+                    '<div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm text-slate-900 truncate">' + escapeHTML(s.name) + '</h4>' +
+                    '<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">Class ' + escapeHTML(s.className) + ' • Roll ' + escapeHTML(s.rollNo || "-") + '</span></div>' +
+                    '<p class="text-xs text-slate-500 truncate mt-0.5">D/o ' + escapeHTML(s.fatherName) + ' • Enr: ' + escapeHTML(s.enrollmentNo || "-") + '</p>' +
+                    '<p class="text-[11px] text-slate-400 truncate mt-0.5"><i class="fa-solid fa-phone text-[9px] text-emerald-600 mr-1"></i>' + escapeHTML(s.mobile) + ' • ' + escapeHTML(s.address) + '</p></div>' +
+                    '<i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i></div>';
+            }).join("");
+
+            container.innerHTML =
+                '<div class="flex items-center justify-between"><div><h2 class="text-lg font-bold text-slate-800">Student Register</h2><p class="text-xs text-slate-500">Showing ' + filtered.length + ' of ' + db.students.length + ' students</p></div>' +
+                '<button onclick="openAddStudentModal()" class="bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Add Student</button></div>' +
+                '<div class="relative"><i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>' +
+                '<input type="text" value="' + escapeHTML(studentSearchQuery) + '" oninput="studentSearchQuery=this.value; renderStudents(document.getElementById(\'appContent\'))" placeholder="Search Name, Roll No, Father..." class="w-full bg-white border border-slate-200 rounded-2xl pl-9 pr-4 py-2.5 text-xs"></div>' +
+                '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">' + chips + '</div>' +
+                '<div class="space-y-2.5">' + listHtml + '</div>';
+        }
+
+        function viewStudentProfile(id) {
+            var s = db.students.find(function(x) { return x.id === id; });
+            if (!s) return;
+            openModal(
+                '<div class="islamic-pattern text-white p-4 flex items-center justify-between"><div><span class="text-[10px] uppercase text-amber-300 font-bold">Student Register Record</span><h3 class="text-lg font-bold">' + escapeHTML(s.name) + '</h3></div>' +
+                '<button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<div class="p-4 overflow-y-auto space-y-3 text-xs">' +
+                    '<div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">' +
+                        '<div><span class="text-slate-400 block text-[10px]">Class</span><strong class="text-slate-800 text-sm">' + escapeHTML(s.className) + '</strong></div>' +
+                        '<div><span class="text-slate-400 block text-[10px]">Roll No</span><strong class="text-slate-800 text-sm">' + escapeHTML(s.rollNo || "-") + '</strong></div>' +
+                        '<div><span class="text-slate-400 block text-[10px]">Enrollment No</span><strong class="text-slate-800 text-sm">' + escapeHTML(s.enrollmentNo || "-") + '</strong></div>' +
+                    '</div>' +
+                    '<div class="space-y-2 bg-white border border-slate-100 rounded-2xl p-3">' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">D.O.B:</span><span class="font-semibold">' + escapeHTML(s.dob || "-") + '</span></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Student Aadhaar:</span><span class="font-mono font-semibold">' + escapeHTML(s.studentAadhaar || "-") + '</span></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Father Name:</span><span class="font-semibold">' + escapeHTML(s.fatherName || "-") + '</span></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Father Aadhaar:</span><span class="font-mono font-semibold">' + escapeHTML(s.fatherAadhaar || "-") + '</span></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Mother Name:</span><span class="font-semibold">' + escapeHTML(s.motherName || "-") + '</span></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Mother Aadhaar:</span><span class="font-mono font-semibold">' + escapeHTML(s.motherAadhaar || "-") + '</span></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Mobile:</span><a href="tel:' + escapeHTML(s.mobile) + '" class="font-bold text-emerald-700 underline">' + escapeHTML(s.mobile || "-") + '</a></div>' +
+                        '<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">Pin Code:</span><span class="font-semibold">' + escapeHTML(s.pinCode || "-") + '</span></div>' +
+                        '<div><span class="text-slate-500 block mb-0.5">Address:</span><p class="font-medium bg-slate-50 p-2 rounded-xl">' + escapeHTML(s.address || "-") + '</p></div>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-2 gap-2 pt-1">' +
+                        '<button onclick="openIDCardModal(\'' + s.id + '\')" class="bg-amber-500 text-emerald-950 font-bold py-2.5 rounded-xl"><i class="fa-solid fa-id-card"></i> ID Card</button>' +
+                        '<button onclick="openAddStudentModal(\'' + s.id + '\')" class="bg-emerald-800 text-white font-semibold py-2.5 rounded-xl"><i class="fa-solid fa-pen-to-square"></i> Edit Record</button>' +
+                    '</div>' +
+                    '<div class="flex justify-between items-center pt-1">' +
+                        '<a href="tel:' + escapeHTML(s.mobile) + '" class="text-emerald-700 font-semibold"><i class="fa-solid fa-phone"></i> Call Parent</a>' +
+                        '<button onclick="deleteStudent(\'' + s.id + '\')" class="text-rose-600 font-semibold"><i class="fa-solid fa-trash"></i> Delete Student</button>' +
+                    '</div>' +
+                '</div>'
+            );
+        }
+
+        function openAddStudentModal(editId) {
+            var existing = editId ? db.students.find(function(s) { return s.id === editId; }) : null;
+            var classOpts = CLASSES_LIST.map(function(c) {
+                return '<option value="' + c + '" ' + (existing && existing.className === c ? "selected" : "") + '>Class ' + c + '</option>';
+            }).join("");
+            openModal(
+                '<div class="islamic-pattern text-white p-4 flex items-center justify-between"><h3 class="text-base font-bold">' + (existing ? "Edit Student Record" : "Add New Student") + '</h3>' +
+                '<button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<form onsubmit="saveStudentForm(event, \'' + (editId || "") + '\')" class="p-4 overflow-y-auto space-y-3 text-xs">' +
+                    '<div class="grid grid-cols-2 gap-2.5">' +
+                        '<div class="col-span-2"><label class="font-semibold block mb-1">Student Name *</label><input required name="name" value="' + escapeHTML(existing ? existing.name : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Class *</label><select name="className" class="w-full border border-slate-200 rounded-xl p-2.5 bg-white">' + classOpts + '</select></div>' +
+                        '<div><label class="font-semibold block mb-1">Roll No *</label><input required name="rollNo" value="' + escapeHTML(existing ? existing.rollNo : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">D.O.B</label><input name="dob" value="' + escapeHTML(existing ? existing.dob : "") + '" placeholder="DD/MM/YYYY" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Enrollment No</label><input name="enrollmentNo" value="' + escapeHTML(existing ? existing.enrollmentNo : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div class="col-span-2"><label class="font-semibold block mb-1">Student Aadhaar No</label><input name="studentAadhaar" maxlength="12" value="' + escapeHTML(existing ? existing.studentAadhaar : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5 font-mono"></div>' +
+                        '<div><label class="font-semibold block mb-1">Father Name *</label><input required name="fatherName" value="' + escapeHTML(existing ? existing.fatherName : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Father Aadhaar No</label><input name="fatherAadhaar" maxlength="12" value="' + escapeHTML(existing ? existing.fatherAadhaar : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5 font-mono"></div>' +
+                        '<div><label class="font-semibold block mb-1">Mother Name</label><input name="motherName" value="' + escapeHTML(existing ? existing.motherName : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Mother Aadhaar No</label><input name="motherAadhaar" maxlength="12" value="' + escapeHTML(existing ? existing.motherAadhaar : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5 font-mono"></div>' +
+                        '<div><label class="font-semibold block mb-1">Mobile No *</label><input required type="tel" name="mobile" maxlength="10" value="' + escapeHTML(existing ? existing.mobile : "") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Pin Code</label><input name="pinCode" maxlength="6" value="' + escapeHTML(existing ? existing.pinCode : "272199") + '" class="w-full border border-slate-200 rounded-xl p-2.5"></div>' +
+                        '<div class="col-span-2"><label class="font-semibold block mb-1">Address</label><textarea name="address" rows="2" class="w-full border border-slate-200 rounded-xl p-2.5">' + escapeHTML(existing ? existing.address : "") + '</textarea></div>' +
+                    '</div>' +
+                    '<button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl shadow-md">' + (existing ? "Update Student Record" : "Save Student to Register") + '</button>' +
+                '</form>'
+            );
+        }
+
+        function saveStudentForm(e, editId) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            var record = {
+                id: editId || ("stu_" + Date.now()),
+                name: fd.get("name").trim(),
+                className: fd.get("className"),
+                rollNo: fd.get("rollNo").trim(),
+                dob: fd.get("dob").trim(),
+                enrollmentNo: fd.get("enrollmentNo").trim() || "-",
+                studentAadhaar: fd.get("studentAadhaar").trim(),
+                fatherName: fd.get("fatherName").trim(),
+                fatherAadhaar: fd.get("fatherAadhaar").trim(),
+                motherName: fd.get("motherName").trim(),
+                motherAadhaar: fd.get("motherAadhaar").trim(),
+                mobile: fd.get("mobile").trim(),
+                pinCode: fd.get("pinCode").trim(),
+                address: fd.get("address").trim()
+            };
+            if (editId) {
+                var idx = db.students.findIndex(function(s) { return s.id === editId; });
+                if (idx > -1) db.students[idx] = record;
+                showToast("Student record updated!");
+            } else {
+                db.students.unshift(record);
+                db.fees.unshift({
+                    id: "fee_" + Date.now(),
+                    studentId: record.id,
+                    month: "December 2026",
+                    amount: (record.className === "LKG" || record.className === "UKG") ? 400 : 500,
+                    status: "Pending",
+                    date: "",
+                    receiptNo: ""
+                });
+                showToast("New student saved & synced!");
+            }
+            closeModal();
+            renderCurrentTab();
+            saveDB();
+        }
+
+        function deleteStudent(id) {
+            db.students = db.students.filter(function(s) { return s.id !== id; });
+            db.fees = db.fees.filter(function(f) { return f.studentId !== id; });
+            delete db.results[id];
+            closeModal();
+            showToast("Student removed.");
+            renderCurrentTab();
+            saveDB();
+        }
+
+        function openIDCardModal(id) {
+            var s = db.students.find(function(x) { return x.id === id; });
+            if (!s) return;
+            openModal(
+                '<div class="p-4 bg-slate-100 flex items-center justify-between no-print"><span class="font-bold text-xs">Student Identity Card</span><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<div id="printableArea" class="p-5"><div class="border-2 border-emerald-800 rounded-3xl overflow-hidden bg-white">' +
+                    '<div class="islamic-pattern text-white p-3.5 text-center"><h3 class="font-extrabold text-sm">JAMIA CHISHTIA GIRLS SCHOOL</h3><p class="text-[10px] text-emerald-100">Mehdawal road kharwaniya near Dharam Kanta</p><p class="text-[10px] text-amber-300 font-semibold">Ph: 7408943344</p></div>' +
+                    '<div class="p-4 text-center"><span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase">Student ID Card</span>' +
+                    '<div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-900 font-extrabold text-2xl flex items-center justify-center mx-auto my-2.5 border-2 border-emerald-700">' + escapeHTML(s.name.charAt(0).toUpperCase()) + '</div>' +
+                    '<h4 class="font-extrabold text-base">' + escapeHTML(s.name) + '</h4><p class="text-xs font-bold text-emerald-800">Class: ' + escapeHTML(s.className) + ' | Roll No: ' + escapeHTML(s.rollNo) + '</p>' +
+                    '<div class="mt-3 text-left text-[11px] space-y-1 bg-slate-50 p-3 rounded-2xl border"><p><strong>Enr. No:</strong> ' + escapeHTML(s.enrollmentNo || "-") + '</p><p><strong>D.O.B:</strong> ' + escapeHTML(s.dob || "-") + '</p><p><strong>Father:</strong> ' + escapeHTML(s.fatherName) + '</p><p><strong>Mobile:</strong> ' + escapeHTML(s.mobile) + '</p><p><strong>Address:</strong> ' + escapeHTML(s.address) + '</p></div>' +
+                    '<div class="mt-4 pt-2 border-t border-dashed flex justify-between text-[10px] text-slate-500"><span>Session: 2026-27</span><span class="font-bold text-slate-800">Principal Signature</span></div></div></div></div>' +
+                '<div class="p-4 pt-0 no-print"><button onclick="window.print()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-2xl text-xs"><i class="fa-solid fa-print"></i> Print ID Card</button></div>'
+            );
+        }
+
+        function renderAttendance(container) {
+            var list = db.students.filter(function(s) { return attendanceClass === "All" || s.className === attendanceClass; });
+            if (!db.attendance[attendanceDate]) db.attendance[attendanceDate] = {};
+            var dayRecord = db.attendance[attendanceDate];
+            var present = 0, absent = 0, leave = 0;
+            list.forEach(function(s) {
+                if (dayRecord[s.id] === "Present") present++;
+                else if (dayRecord[s.id] === "Absent") absent++;
+                else if (dayRecord[s.id] === "Leave") leave++;
+            });
+
+            var classOpts = '<option value="All">All Classes</option>' + CLASSES_LIST.map(function(c) {
+                return '<option value="' + c + '" ' + (attendanceClass === c ? "selected" : "") + '>Class ' + c + '</option>';
+            }).join("");
+
+            var rows = list.map(function(s) {
+                var st = dayRecord[s.id] || "";
+                return '<div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0"><h4 class="font-bold text-sm truncate">' + escapeHTML(s.name) + '</h4><p class="text-[11px] text-slate-500">Class ' + escapeHTML(s.className) + ' • Roll ' + escapeHTML(s.rollNo) + '</p></div>' +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<button onclick="setStudentAttendance(\'' + s.id + '\', \'Present\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ' + (st === "Present" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600") + '">P</button>' +
+                    '<button onclick="setStudentAttendance(\'' + s.id + '\', \'Absent\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ' + (st === "Absent" ? "bg-rose-600 text-white" : "bg-slate-100 text-slate-600") + '">A</button>' +
+                    '<button onclick="setStudentAttendance(\'' + s.id + '\', \'Leave\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ' + (st === "Leave" ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-600") + '">L</button>' +
+                    '</div></div>';
+            }).join("");
+
+            container.innerHTML =
+                '<div class="flex items-center justify-between"><div><h2 class="text-lg font-bold">Daily Attendance</h2><p class="text-xs text-slate-500">Mark Present, Absent or Leave</p></div>' +
+                '<button onclick="shareAttendanceWhatsApp()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-brands fa-whatsapp"></i> Share</button></div>' +
+                '<div class="grid grid-cols-2 gap-2.5 bg-white p-3 rounded-2xl border border-slate-100 text-xs">' +
+                    '<div><label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Date</label><input type="date" value="' + attendanceDate + '" onchange="attendanceDate=this.value; renderAttendance(document.getElementById(\'appContent\'))" class="w-full border rounded-xl p-2 font-semibold"></div>' +
+                    '<div><label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Class</label><select onchange="attendanceClass=this.value; renderAttendance(document.getElementById(\'appContent\'))" class="w-full border rounded-xl p-2 font-semibold bg-white">' + classOpts + '</select></div>' +
+                '</div>' +
+                '<div class="grid grid-cols-3 gap-2 text-center text-xs">' +
+                    '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5"><strong class="text-base text-emerald-800 block">' + present + '</strong><span class="text-[11px] font-semibold text-emerald-700">Present</span></div>' +
+                    '<div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5"><strong class="text-base text-rose-800 block">' + absent + '</strong><span class="text-[11px] font-semibold text-rose-700">Absent</span></div>' +
+                    '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5"><strong class="text-base text-amber-800 block">' + leave + '</strong><span class="text-[11px] font-semibold text-amber-700">Leave</span></div>' +
+                '</div>' +
+                '<div class="flex justify-end"><button onclick="markAllPresent()" class="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-check-double mr-1"></i> Mark All Present</button></div>' +
+                '<div class="space-y-2.5">' + rows + '</div>';
+        }
+
+        function setStudentAttendance(studentId, status) {
+            if (!db.attendance[attendanceDate]) db.attendance[attendanceDate] = {};
+            db.attendance[attendanceDate][studentId] = status;
+            renderAttendance(document.getElementById("appContent"));
+            saveDB();
+        }
+
+        function markAllPresent() {
+            if (!db.attendance[attendanceDate]) db.attendance[attendanceDate] = {};
+            db.students.forEach(function(s) {
+                if (attendanceClass === "All" || s.className === attendanceClass) db.attendance[attendanceDate][s.id] = "Present";
+            });
+            renderAttendance(document.getElementById("appContent"));
+            showToast("All marked Present!");
+            saveDB();
+        }
+
+        function shareAttendanceWhatsApp() {
+            var dayRecord = db.attendance[attendanceDate] || {};
+            var lines = ["*Jamia Chishtia Girls School*", "Attendance (" + attendanceDate + "):"];
+            db.students.forEach(function(s) {
+                lines.push("• " + s.name + " (" + s.className + "): *" + (dayRecord[s.id] || "Not Marked") + "*");
+            });
+            window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+        }
+
+        function renderFees(container) {
+            var totalCollected = db.fees.filter(function(f) { return f.status === "Paid"; }).reduce(function(sum, f) { return sum + Number(f.amount); }, 0);
+            var totalPending = db.fees.filter(function(f) { return f.status === "Pending"; }).reduce(function(sum, f) { return sum + Number(f.amount); }, 0);
+
+            var feeRows = db.fees.map(function(f) {
+                var s = db.students.find(function(x) { return x.id === f.studentId; });
+                if (!s) return "";
+                var isPaid = f.status === "Paid";
+                var msg = encodeURIComponent("Assalamu Alaikum, Jamia Chishtia Girls School: " + s.name + " (Class " + s.className + ") ki " + f.month + " ki fees ₹" + f.amount + " baki hai.");
+                return '<div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">' +
+                    '<div class="flex items-start justify-between"><div><h4 class="font-bold text-sm">' + escapeHTML(s.name) + '</h4><p class="text-[11px] text-slate-500">Class ' + escapeHTML(s.className) + ' • Roll ' + escapeHTML(s.rollNo) + ' • ' + escapeHTML(f.month) + '</p></div>' +
+                    '<div class="text-right"><strong class="text-sm font-extrabold block">₹' + f.amount + '</strong><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + (isPaid ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' + f.status + '</span></div></div>' +
+                    '<div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs gap-2">' +
+                    (isPaid ? '<span class="text-[11px] text-slate-400 truncate">Rcpt: ' + escapeHTML(f.receiptNo) + ' (' + escapeHTML(f.date) + ')</span>' : '<a href="https://wa.me/91' + escapeHTML(s.mobile) + '?text=' + msg + '" target="_blank" class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> Reminder</a>') +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<button onclick="openEditFeeModal(\'' + f.id + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1.5 rounded-xl"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+                    (isPaid ? '<button onclick="openFeeReceiptModal(\'' + f.id + '\')" class="bg-amber-400 text-emerald-950 font-bold px-3 py-1.5 rounded-xl"><i class="fa-solid fa-receipt"></i> Receipt</button>' : '<button onclick="markFeePaid(\'' + f.id + '\')" class="bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-xl">Collect ₹' + f.amount + '</button>') +
+                    '</div></div></div>';
+            }).join("");
+
+            container.innerHTML =
+                '<div class="flex items-center justify-between"><div><h2 class="text-lg font-bold">Fees Register</h2><p class="text-xs text-slate-500">Collect, edit fees & print receipts</p></div>' +
+                '<button onclick="openAddFeeModal()" class="bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Add Fee Entry</button></div>' +
+                '<div class="grid grid-cols-2 gap-3 text-xs">' +
+                    '<div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl"><span class="text-emerald-700 font-semibold block">Total Collected</span><strong class="text-xl font-extrabold text-emerald-900 mt-0.5 block">₹' + totalCollected + '</strong></div>' +
+                    '<div class="bg-rose-50 border border-rose-200 p-3.5 rounded-2xl"><span class="text-rose-700 font-semibold block">Total Pending</span><strong class="text-xl font-extrabold text-rose-900 mt-0.5 block">₹' + totalPending + '</strong></div>' +
+                '</div>' +
+                '<div class="space-y-2.5">' + (feeRows || '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">No fee entries yet</div>') + '</div>';
+        }
+
+        function markFeePaid(feeId) {
+            var f = db.fees.find(function(x) { return x.id === feeId; });
+            if (!f) return;
+            f.status = "Paid";
+            f.date = new Date().toISOString().split("T")[0];
+            f.receiptNo = "JCGS-" + Math.floor(100 + Math.random() * 900);
+            renderFees(document.getElementById("appContent"));
+            showToast("Fee collected & synced!");
+            saveDB();
+        }
+
+        function openAddFeeModal() {
+            var stuOpts = db.students.map(function(s) {
+                return '<option value="' + s.id + '">' + escapeHTML(s.name) + ' (Class ' + escapeHTML(s.className) + ')</option>';
+            }).join("");
+            openModal(
+                '<div class="islamic-pattern text-white p-4 flex items-center justify-between"><h3 class="text-base font-bold">Add Fee Record</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<form onsubmit="saveNewFeeEntry(event)" class="p-4 space-y-3 text-xs">' +
+                    '<div><label class="font-semibold block mb-1">Student *</label><select name="studentId" class="w-full border rounded-xl p-2.5 bg-white">' + stuOpts + '</select></div>' +
+                    '<div><label class="font-semibold block mb-1">Month *</label><input required name="month" value="January 2027" class="w-full border rounded-xl p-2.5"></div>' +
+                    '<div class="grid grid-cols-2 gap-2.5"><div><label class="font-semibold block mb-1">Amount (₹) *</label><input required type="number" name="amount" value="500" class="w-full border rounded-xl p-2.5"></div>' +
+                    '<div><label class="font-semibold block mb-1">Status</label><select name="status" class="w-full border rounded-xl p-2.5 bg-white"><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div></div>' +
+                    '<button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl">Save Fee Entry</button>' +
+                '</form>'
+            );
+        }
+
+        function saveNewFeeEntry(e) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            var status = fd.get("status");
+            db.fees.unshift({
+                id: "fee_" + Date.now(),
+                studentId: fd.get("studentId"),
+                month: fd.get("month").trim(),
+                amount: Number(fd.get("amount")),
+                status: status,
+                date: status === "Paid" ? new Date().toISOString().split("T")[0] : "",
+                receiptNo: status === "Paid" ? ("JCGS-" + Math.floor(100 + Math.random() * 900)) : ""
+            });
+            closeModal();
+            renderFees(document.getElementById("appContent"));
+            showToast("Fee added!");
+            saveDB();
+        }
+
+        function openEditFeeModal(feeId) {
+            var f = db.fees.find(function(x) { return x.id === feeId; });
+            if (!f) return;
+            var today = new Date().toISOString().split("T")[0];
+            var stuOpts = db.students.map(function(s) {
+                return '<option value="' + s.id + '" ' + (s.id === f.studentId ? "selected" : "") + '>' + escapeHTML(s.name) + ' (Class ' + escapeHTML(s.className) + ')</option>';
+            }).join("");
+            openModal(
+                '<div class="islamic-pattern text-white p-4 flex items-center justify-between"><h3 class="text-base font-bold">Edit Fee Entry</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<form onsubmit="updateFeeEntry(event, \'' + f.id + '\')" class="p-4 overflow-y-auto space-y-3 text-xs">' +
+                    '<div><label class="font-semibold block mb-1">Student *</label><select name="studentId" class="w-full border rounded-xl p-2.5 bg-white">' + stuOpts + '</select></div>' +
+                    '<div><label class="font-semibold block mb-1">Month *</label><input required name="month" value="' + escapeHTML(f.month) + '" class="w-full border rounded-xl p-2.5"></div>' +
+                    '<div class="grid grid-cols-2 gap-2.5"><div><label class="font-semibold block mb-1">Amount (₹) *</label><input required type="number" name="amount" value="' + Number(f.amount) + '" class="w-full border rounded-xl p-2.5 font-bold"></div>' +
+                    '<div><label class="font-semibold block mb-1">Status</label><select name="status" class="w-full border rounded-xl p-2.5 bg-white"><option value="Paid" ' + (f.status === "Paid" ? "selected" : "") + '>Paid</option><option value="Pending" ' + (f.status === "Pending" ? "selected" : "") + '>Pending</option></select></div></div>' +
+                    '<div class="grid grid-cols-2 gap-2.5"><div><label class="font-semibold block mb-1">Date</label><input type="date" name="date" value="' + escapeHTML(f.date || today) + '" class="w-full border rounded-xl p-2.5"></div>' +
+                    '<div><label class="font-semibold block mb-1">Receipt No</label><input name="receiptNo" value="' + escapeHTML(f.receiptNo || "") + '" class="w-full border rounded-xl p-2.5"></div></div>' +
+                    '<div class="pt-2 flex gap-2"><button type="button" onclick="deleteFeeEntry(\'' + f.id + '\')" class="bg-rose-50 text-rose-700 border border-rose-200 font-bold px-3.5 py-3 rounded-2xl"><i class="fa-solid fa-trash"></i> Delete</button>' +
+                    '<button type="submit" class="flex-1 bg-emerald-800 text-white font-bold py-3 rounded-2xl">Update Fee</button></div>' +
+                '</form>'
+            );
+        }
+
+        function updateFeeEntry(e, feeId) {
+            e.preventDefault();
+            var f = db.fees.find(function(x) { return x.id === feeId; });
+            if (!f) return;
+            var fd = new FormData(e.target);
+            var status = fd.get("status");
+            f.studentId = fd.get("studentId");
+            f.month = fd.get("month").trim();
+            f.amount = Number(fd.get("amount"));
+            f.status = status;
+            if (status === "Paid") {
+                f.date = fd.get("date") || new Date().toISOString().split("T")[0];
+                f.receiptNo = fd.get("receiptNo").trim() || ("JCGS-" + Math.floor(100 + Math.random() * 900));
+            } else {
+                f.date = "";
+                f.receiptNo = "";
+            }
+            closeModal();
+            renderFees(document.getElementById("appContent"));
+            showToast("Fee updated!");
+            saveDB();
+        }
+
+        function deleteFeeEntry(feeId) {
+            db.fees = db.fees.filter(function(x) { return x.id !== feeId; });
+            closeModal();
+            renderFees(document.getElementById("appContent"));
+            showToast("Fee deleted.");
+            saveDB();
+        }
+
+        function openFeeReceiptModal(feeId) {
+            var f = db.fees.find(function(x) { return x.id === feeId; });
+            var s = db.students.find(function(x) { return x.id === (f ? f.studentId : ""); });
+            if (!f || !s) return;
+            openModal(
+                '<div class="p-4 bg-slate-100 flex items-center justify-between no-print"><span class="font-bold text-xs">Official Fee Receipt</span><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<div id="printableArea" class="p-5"><div class="border-2 border-emerald-800 rounded-3xl p-4 bg-white space-y-3 text-xs">' +
+                    '<div class="text-center border-b pb-3"><h3 class="font-extrabold text-base text-emerald-900">JAMIA CHISHTIA GIRLS SCHOOL</h3><p class="text-[11px] text-slate-600">Mehdawal road kharwaniya near Dharam Kanta</p><p class="text-[11px] font-semibold text-emerald-800">Contact: 7408943344</p><span class="inline-block mt-1.5 bg-emerald-100 text-emerald-900 font-bold text-[10px] px-3 py-0.5 rounded-full">FEE RECEIPT</span></div>' +
+                    '<div class="flex justify-between text-[11px]"><span><strong>Receipt No:</strong> ' + escapeHTML(f.receiptNo) + '</span><span><strong>Date:</strong> ' + escapeHTML(f.date) + '</span></div>' +
+                    '<div class="bg-slate-50 p-3 rounded-2xl space-y-1.5 border"><p><strong>Student:</strong> ' + escapeHTML(s.name) + '</p><p><strong>Father:</strong> ' + escapeHTML(s.fatherName) + '</p><p><strong>Class:</strong> ' + escapeHTML(s.className) + ' (Roll ' + escapeHTML(s.rollNo) + ')</p><p><strong>Month:</strong> ' + escapeHTML(f.month) + '</p></div>' +
+                    '<div class="flex justify-between items-center bg-emerald-50 p-3 rounded-2xl border border-emerald-200"><span class="font-bold text-emerald-900">Amount Paid:</span><strong class="text-lg font-extrabold text-emerald-900">₹' + f.amount + '.00</strong></div>' +
+                    '<div class="pt-4 flex justify-between text-[10px] text-slate-500"><span>Status: PAID</span><span class="font-bold text-slate-800 border-t border-slate-400 pt-1 px-2">Cashier / Principal</span></div>' +
+                '</div></div>' +
+                '<div class="p-4 pt-0 no-print"><button onclick="window.print()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-2xl text-xs"><i class="fa-solid fa-print"></i> Print Receipt</button></div>'
+            );
+        }
+
+        function renderResults(container) {
+            var rows = db.students.map(function(s) {
+                var r = db.results[s.id] || { examName: "Annual Exam 2026", urdu: 0, hindi: 0, english: 0, maths: 0, evs: 0 };
+                var total = Number(r.urdu) + Number(r.hindi) + Number(r.english) + Number(r.maths) + Number(r.evs);
+                var pct = ((total / 500) * 100).toFixed(1);
+                var grade = pct >= 85 ? "A+" : pct >= 70 ? "A" : pct >= 55 ? "B" : pct >= 33 ? "C" : "Fail";
+                return '<div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">' +
+                    '<div class="flex items-center justify-between"><div><h4 class="font-bold text-sm">' + escapeHTML(s.name) + '</h4><p class="text-[11px] text-slate-500">Class ' + escapeHTML(s.className) + ' • Roll ' + escapeHTML(s.rollNo) + '</p></div>' +
+                    '<div class="text-right"><span class="bg-emerald-100 text-emerald-900 font-extrabold text-xs px-2.5 py-1 rounded-xl">' + pct + '% (' + grade + ')</span><span class="block text-[10px] text-slate-400 mt-0.5">' + total + '/500</span></div></div>' +
+                    '<div class="grid grid-cols-2 gap-2 pt-2 border-t text-xs">' +
+                    '<button onclick="openEditMarksModal(\'' + s.id + '\')" class="bg-slate-100 font-semibold py-2 rounded-xl"><i class="fa-solid fa-pen"></i> Enter Marks</button>' +
+                    '<button onclick="openReportCardModal(\'' + s.id + '\')" class="bg-amber-400 text-emerald-950 font-bold py-2 rounded-xl"><i class="fa-solid fa-file-lines"></i> Report Card</button>' +
+                    '</div></div>';
+            }).join("");
+            container.innerHTML = '<div><h2 class="text-lg font-bold">Exam Results & Report Cards</h2><p class="text-xs text-slate-500">Edit marks & print marksheets</p></div><div class="space-y-2.5">' + rows + '</div>';
+        }
+
+        function openEditMarksModal(studentId) {
+            var s = db.students.find(function(x) { return x.id === studentId; });
+            var r = db.results[studentId] || { examName: "Half-Yearly Exam 2026", urdu: 0, hindi: 0, english: 0, maths: 0, evs: 0 };
+            openModal(
+                '<div class="islamic-pattern text-white p-4 flex items-center justify-between"><div><h3 class="text-base font-bold">Marks: ' + escapeHTML(s.name) + '</h3><p class="text-[11px] text-emerald-200">Class ' + escapeHTML(s.className) + '</p></div><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<form onsubmit="saveStudentMarks(event, \'' + studentId + '\')" class="p-4 space-y-3 text-xs">' +
+                    '<div><label class="font-semibold block mb-1">Exam Title</label><input required name="examName" value="' + escapeHTML(r.examName) + '" class="w-full border rounded-xl p-2.5"></div>' +
+                    '<div class="grid grid-cols-2 gap-2.5">' +
+                        '<div><label class="font-semibold block mb-1">Urdu (100)</label><input required type="number" min="0" max="100" name="urdu" value="' + r.urdu + '" class="w-full border rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Hindi (100)</label><input required type="number" min="0" max="100" name="hindi" value="' + r.hindi + '" class="w-full border rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">English (100)</label><input required type="number" min="0" max="100" name="english" value="' + r.english + '" class="w-full border rounded-xl p-2.5"></div>' +
+                        '<div><label class="font-semibold block mb-1">Maths (100)</label><input required type="number" min="0" max="100" name="maths" value="' + r.maths + '" class="w-full border rounded-xl p-2.5"></div>' +
+                        '<div class="col-span-2"><label class="font-semibold block mb-1">EVS / GK (100)</label><input required type="number" min="0" max="100" name="evs" value="' + r.evs + '" class="w-full border rounded-xl p-2.5"></div>' +
+                    '</div>' +
+                    '<button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl">Save Marks</button>' +
+                '</form>'
+            );
+        }
+
+        function saveStudentMarks(e, studentId) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            db.results[studentId] = {
+                examName: fd.get("examName").trim(),
+                urdu: Number(fd.get("urdu")),
+                hindi: Number(fd.get("hindi")),
+                english: Number(fd.get("english")),
+                maths: Number(fd.get("maths")),
+                evs: Number(fd.get("evs"))
+            };
+            closeModal();
+            renderResults(document.getElementById("appContent"));
+            showToast("Marks saved!");
+            saveDB();
+        }
+
+        function openReportCardModal(studentId) {
+            var s = db.students.find(function(x) { return x.id === studentId; });
+            var r = db.results[studentId] || { examName: "Half-Yearly Exam 2026", urdu: 0, hindi: 0, english: 0, maths: 0, evs: 0 };
+            var total = Number(r.urdu) + Number(r.hindi) + Number(r.english) + Number(r.maths) + Number(r.evs);
+            var pct = ((total / 500) * 100).toFixed(1);
+            var grade = pct >= 85 ? "A+" : pct >= 70 ? "A" : pct >= 55 ? "B" : pct >= 33 ? "C" : "Fail";
+
+            openModal(
+                '<div class="p-4 bg-slate-100 flex items-center justify-between no-print"><span class="font-bold text-xs">Report Card</span><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<div id="printableArea" class="p-5 overflow-y-auto"><div class="border-2 border-emerald-800 rounded-3xl overflow-hidden bg-white text-xs">' +
+                    '<div class="islamic-pattern text-white p-4 text-center"><h3 class="font-extrabold text-base">JAMIA CHISHTIA GIRLS SCHOOL</h3><p class="text-[11px] text-emerald-100">Mehdawal road kharwaniya near Dharam Kanta</p><p class="text-[11px] text-amber-300 font-semibold">Contact: 7408943344</p><div class="mt-2 inline-block bg-amber-400 text-emerald-950 font-extrabold text-[10px] px-3 py-0.5 rounded-full">' + escapeHTML(r.examName) + '</div></div>' +
+                    '<div class="p-4 space-y-3"><div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-3 rounded-2xl border text-[11px]"><p><strong>Name:</strong> ' + escapeHTML(s.name) + '</p><p><strong>Class:</strong> ' + escapeHTML(s.className) + '</p><p><strong>Father:</strong> ' + escapeHTML(s.fatherName) + '</p><p><strong>Roll No:</strong> ' + escapeHTML(s.rollNo) + '</p></div>' +
+                    '<table class="w-full border-collapse border text-left"><thead><tr class="bg-emerald-800 text-white"><th class="p-2 border">Subject</th><th class="p-2 border text-center">Max</th><th class="p-2 border text-center">Obtained</th></tr></thead>' +
+                    '<tbody><tr><td class="p-2 border">Urdu</td><td class="p-2 border text-center">100</td><td class="p-2 border text-center font-bold">' + r.urdu + '</td></tr>' +
+                    '<tr><td class="p-2 border">Hindi</td><td class="p-2 border text-center">100</td><td class="p-2 border text-center font-bold">' + r.hindi + '</td></tr>' +
+                    '<tr><td class="p-2 border">English</td><td class="p-2 border text-center">100</td><td class="p-2 border text-center font-bold">' + r.english + '</td></tr>' +
+                    '<tr><td class="p-2 border">Maths</td><td class="p-2 border text-center">100</td><td class="p-2 border text-center font-bold">' + r.maths + '</td></tr>' +
+                    '<tr><td class="p-2 border">EVS / GK</td><td class="p-2 border text-center">100</td><td class="p-2 border text-center font-bold">' + r.evs + '</td></tr>' +
+                    '<tr class="bg-amber-50 font-extrabold"><td class="p-2 border">Total</td><td class="p-2 border text-center">500</td><td class="p-2 border text-center text-emerald-900">' + total + '</td></tr></tbody></table>' +
+                    '<div class="flex justify-between bg-emerald-50 p-3 rounded-2xl border border-emerald-200 font-bold"><span>Percentage: ' + pct + '%</span><span>Grade: ' + grade + '</span><span>' + (pct >= 33 ? "PASS" : "FAIL") + '</span></div>' +
+                    '<div class="pt-6 flex justify-between text-[10px] font-semibold"><span class="border-t pt-1 px-2">Class Teacher</span><span class="border-t pt-1 px-2">Principal Signature</span></div></div></div></div>' +
+                '<div class="p-4 pt-0 no-print"><button onclick="window.print()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-2xl text-xs"><i class="fa-solid fa-print"></i> Print Report Card</button></div>'
+            );
+        }
+
+        function renderNotices(container) {
+            var rows = db.notices.map(function(n) {
+                var wa = encodeURIComponent("*Jamia Chishtia Girls School*\n(" + n.type + " - " + n.classTarget + ")\n*" + n.title + "*\n\n" + n.message);
+                return '<div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs"><div class="flex items-center justify-between mb-1.5">' +
+                    '<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ' + (n.type === "Homework" ? "bg-purple-100 text-purple-800" : "bg-amber-100 text-amber-800") + '">' + escapeHTML(n.type) + ' • ' + escapeHTML(n.classTarget) + '</span>' +
+                    '<div class="flex items-center gap-2"><span class="text-[10px] text-slate-400">' + escapeHTML(n.date) + '</span><button onclick="deleteNotice(\'' + n.id + '\')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button></div></div>' +
+                    '<h3 class="font-bold text-sm">' + escapeHTML(n.title) + '</h3><p class="text-xs text-slate-600 mt-1.5">' + escapeHTML(n.message) + '</p>' +
+                    '<div class="mt-3 pt-2.5 border-t flex justify-end"><a href="https://wa.me/?text=' + wa + '" target="_blank" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl"><i class="fa-brands fa-whatsapp"></i> Share</a></div></div>';
+            }).join("");
+            container.innerHTML = '<div class="flex items-center justify-between"><div><h2 class="text-lg font-bold">Notices & Homework</h2><p class="text-xs text-slate-500">Share directly on WhatsApp</p></div><button onclick="openAddNoticeModal()" class="bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Post New</button></div><div class="space-y-3">' + rows + '</div>';
+        }
+
+        function openAddNoticeModal() {
+            var clsOpts = '<option value="All Classes (LKG – 5th)">All Classes</option>' + CLASSES_LIST.map(function(c) { return '<option value="Class ' + c + '">Class ' + c + '</option>'; }).join("");
+            openModal(
+                '<div class="islamic-pattern text-white p-4 flex items-center justify-between"><h3 class="text-base font-bold">Post Notice / Homework</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>' +
+                '<form onsubmit="saveNewNotice(event)" class="p-4 space-y-3 text-xs">' +
+                    '<div class="grid grid-cols-2 gap-2.5"><div><label class="font-semibold block mb-1">Type</label><select name="type" class="w-full border rounded-xl p-2.5 bg-white"><option value="Notice">School Notice</option><option value="Homework">Daily Homework</option></select></div>' +
+                    '<div><label class="font-semibold block mb-1">For Class</label><select name="classTarget" class="w-full border rounded-xl p-2.5 bg-white">' + clsOpts + '</select></div></div>' +
+                    '<div><label class="font-semibold block mb-1">Title *</label><input required name="title" class="w-full border rounded-xl p-2.5"></div>' +
+                    '<div><label class="font-semibold block mb-1">Message *</label><textarea required name="message" rows="4" class="w-full border rounded-xl p-2.5"></textarea></div>' +
+                    '<button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-2xl">Publish</button>' +
+                '</form>'
+            );
+        }
+
+        function saveNewNotice(e) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            db.notices.unshift({ id: "not_" + Date.now(), type: fd.get("type"), classTarget: fd.get("classTarget"), title: fd.get("title").trim(), message: fd.get("message").trim(), date: new Date().toISOString().split("T")[0] });
+            closeModal();
+            renderNotices(document.getElementById("appContent"));
+            showToast("Published!");
+            saveDB();
+        }
+
+        function deleteNotice(id) {
+            db.notices = db.notices.filter(function(n) { return n.id !== id; });
+            renderNotices(document.getElementById("appContent"));
+            showToast("Deleted.");
+            saveDB();
+        }
+
+        function renderTimetable(container) {
+            var periods = db.timetable[timetableClass] || [];
+            var chips = CLASSES_LIST.map(function(cls) {
+                return '<button onclick="timetableClass=\'' + cls + '\'; renderTimetable(document.getElementById(\'appContent\'))" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 ' + (timetableClass === cls ? "bg-emerald-800 text-white" : "bg-white text-slate-600 border") + '">Class ' + cls + '</button>';
+            }).join("");
+            var rows = periods.map(function(p) {
+                return '<div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border text-xs"><div><span class="text-[10px] font-bold text-amber-700 block">' + escapeHTML(p.period) + '</span><strong class="text-sm">' + escapeHTML(p.subject) + '</strong></div><span class="bg-emerald-100 text-emerald-900 font-semibold px-2.5 py-1 rounded-xl text-[11px]">' + escapeHTML(p.teacher) + '</span></div>';
+            }).join("");
+            container.innerHTML = '<div><h2 class="text-lg font-bold">Class Timetable & Info</h2><p class="text-xs text-slate-500">Daily schedule from LKG to Class 5th</p></div>' +
+                '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">' + chips + '</div>' +
+                '<div class="bg-white rounded-3xl p-4 border shadow-xs space-y-2.5"><h3 class="font-bold text-sm text-emerald-900 border-b pb-2">Class ' + timetableClass + ' Schedule</h3>' + rows + '</div>';
+        }
+
+        function exportBackupJSON() {
+            var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "Jamia_Chishtia_Backup_" + new Date().toISOString().split("T")[0] + ".json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup downloaded!");
+        }
+
+        function importBackupJSON(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    db = normalizeDB(JSON.parse(e.target.result));
+                    renderCurrentTab();
+                    showToast("Restored & synced!");
+                    saveDB();
+                } catch (err) {
+                    showToast("Invalid JSON file");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        renderCurrentTab();
+        syncFromFirebase(true);
+        setInterval(function() { syncFromFirebase(false); }, 5000);
+    </script>
+</body>
+</html>
